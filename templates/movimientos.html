@@ -1,0 +1,448 @@
+﻿{% extends 'index.html' %}
+
+{% block titulo %}
+Administracion Los Andes | Movimientos
+{% endblock %}
+
+{% block css %}
+<style>
+.movimientos-page {
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    padding: 22px 24px 34px;
+    box-sizing: border-box;
+    font-family: 'Rubik', sans-serif;
+  }
+
+  .movimientos-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 18px;
+  }
+
+  .movimientos-header h1 {
+    margin: 0;
+    color: #16213a;
+    font-size: clamp(1.25rem, 2vw, 1.8rem);
+    font-weight: 900;
+  }
+
+  .movimientos-header p {
+    margin: 5px 0 0;
+    color: #64748b;
+    font-size: 14px;
+  }
+
+  .movimientos-refresh {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    height: 42px;
+    border: 1px solid rgba(15, 23, 42, 0.10);
+    border-radius: 10px;
+    background: #ffffff;
+    color: #0f766e;
+    box-shadow: 0 8px 20px rgba(15, 23, 42, 0.08);
+    transition: transform 160ms ease, box-shadow 160ms ease;
+  }
+
+  .movimientos-refresh:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 12px 26px rgba(15, 23, 42, 0.12);
+  }
+
+  .movimientos-filters {
+    display: grid;
+    grid-template-columns: minmax(190px, 0.7fr) minmax(260px, 1.3fr) minmax(160px, 0.55fr);
+    gap: 12px;
+    align-items: end;
+    margin-bottom: 14px;
+    padding: 14px;
+    border: 1px solid rgba(15, 23, 42, 0.08);
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.92);
+    box-shadow: 0 14px 36px rgba(15, 23, 42, 0.08);
+  }
+
+  .movimientos-field {
+    display: grid;
+    gap: 6px;
+  }
+
+  .movimientos-field label {
+    color: #334155;
+    font-size: 12px;
+    font-weight: 900;
+    text-transform: uppercase;
+  }
+
+  .movimientos-field input,
+  .movimientos-field select {
+    width: 100%;
+    min-height: 40px;
+    padding: 8px 10px;
+    border: 1px solid rgba(15, 23, 42, 0.14);
+    border-radius: 10px;
+    background: #ffffff;
+    color: #0f172a;
+    font-family: 'Rubik', sans-serif;
+    font-size: 14px;
+    box-sizing: border-box;
+    outline: none;
+  }
+
+  .movimientos-field input:focus,
+  .movimientos-field select:focus {
+    border-color: #0f766e;
+    box-shadow: 0 0 0 4px rgba(15, 118, 110, 0.12);
+  }
+
+  .movimientos-search-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px;
+  }
+
+  .movimientos-search-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    min-width: 108px;
+    min-height: 40px;
+    border: 0;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #0f766e, #2563eb);
+    color: #ffffff;
+    font-family: 'Rubik', sans-serif;
+    font-size: 14px;
+    font-weight: 900;
+    cursor: pointer;
+  }
+
+  .movimientos-table-wrap {
+    overflow-x: auto;
+    border: 1px solid rgba(15, 23, 42, 0.08);
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.96);
+    box-shadow: 0 16px 40px rgba(15, 23, 42, 0.08);
+  }
+
+  .movimientos-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    min-width: 780px;
+  }
+
+  .movimientos-table th {
+    padding: 13px 14px;
+    background: #f8fafc;
+    color: #334155;
+    border-bottom: 1px solid rgba(15, 23, 42, 0.10);
+    font-size: 12px;
+    font-weight: 900;
+    text-align: left;
+    text-transform: uppercase;
+  }
+
+  .movimientos-table td {
+    padding: 14px;
+    border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+    color: #25324a;
+    font-size: 14px;
+    line-height: 1.35;
+    vertical-align: top;
+  }
+
+  .movimientos-table tbody tr:hover td {
+    background: rgba(15, 118, 110, 0.035);
+  }
+
+  .movimientos-agent {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: #0f766e;
+    font-weight: 900;
+  }
+
+  .movimientos-main-text {
+    color: #1e3a8a;
+    font-weight: 800;
+  }
+
+  .movimientos-detail {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 6px;
+    color: #475569;
+  }
+
+  .movimientos-new-data {
+    margin-top: 6px;
+    color: #0f172a;
+  }
+
+  .movimientos-new-data strong {
+    color: #92400e;
+  }
+
+  .movimientos-date {
+    color: #475569;
+    font-weight: 800;
+    white-space: nowrap;
+  }
+
+  .movimientos-empty {
+    padding: 26px !important;
+    text-align: center;
+    color: #64748b !important;
+    font-weight: 800;
+  }
+
+  .pagination {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin-top: 16px;
+  }
+
+  .pagination a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 38px;
+    height: 38px;
+    padding: 0 12px;
+    border: 1px solid rgba(15, 23, 42, 0.10);
+    border-radius: 10px;
+    background: #ffffff;
+    color: #334155;
+    text-decoration: none;
+    font-weight: 900;
+    box-shadow: 0 8px 18px rgba(15, 23, 42, 0.06);
+  }
+
+  .pagination a.active {
+    border-color: transparent;
+    background: linear-gradient(135deg, #0f766e, #2563eb);
+    color: #ffffff;
+  }
+
+  @media (max-width: 860px) {
+    .movimientos-page {
+      padding: 16px 12px 28px;
+    }
+
+    .movimientos-header {
+      align-items: flex-start;
+    }
+
+    .movimientos-filters {
+      grid-template-columns: 1fr;
+    }
+
+    .movimientos-search-row {
+      grid-template-columns: 1fr;
+    }
+
+    .movimientos-search-btn {
+      width: 100%;
+    }
+
+    .movimientos-table-wrap {
+      overflow: visible;
+      border: 0;
+      background: transparent;
+      box-shadow: none;
+    }
+
+    .movimientos-table {
+      min-width: 0;
+      border-collapse: separate;
+      border-spacing: 0 10px;
+    }
+
+    .movimientos-table thead {
+      display: none;
+    }
+
+    .movimientos-table,
+    .movimientos-table tbody,
+    .movimientos-table tr,
+    .movimientos-table td {
+      display: block;
+      width: 100%;
+    }
+
+    .movimientos-table tr {
+      border: 1px solid rgba(15, 23, 42, 0.08);
+      border-radius: 12px;
+      background: #ffffff;
+      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.08);
+      overflow: hidden;
+    }
+
+    .movimientos-table td {
+      display: grid;
+      grid-template-columns: 116px minmax(0, 1fr);
+      gap: 10px;
+      border-bottom: 1px solid rgba(15, 23, 42, 0.06);
+      box-sizing: border-box;
+    }
+
+    .movimientos-table td::before {
+      content: attr(data-label);
+      color: #64748b;
+      font-size: 12px;
+      font-weight: 900;
+      text-transform: uppercase;
+    }
+
+    .movimientos-table td:last-child {
+      border-bottom: 0;
+    }
+
+    .movimientos-date {
+      white-space: normal;
+    }
+  }
+</style>
+{% endblock %}
+
+{% block body %}
+<div id="main-content" class="movimientos-page">
+  <div class="movimientos-header">
+    <div>
+      <h1>Movimientos del sistema</h1>
+      <p>Registro de acciones, cambios y novedades cargadas por los agentes.</p>
+    </div>
+    <a class="movimientos-refresh" href="{{ url_for('movimientos') }}" title="Actualizar">
+      <i class="fa fa-refresh"></i>
+    </a>
+  </div>
+
+  <div class="movimientos-filters">
+    <div class="movimientos-field">
+      <label for="filtro_agente">Agente</label>
+      <select onchange="filtro('filtro_agente', 'tabla_movimientos', 0, 1)" id="filtro_agente">
+        <option value="">Todos los agentes</option>
+        {% for agente in agentes %}
+        <option value="{{agente[0]}}">{{agente[0]}}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="movimientos-field">
+      <label for="filtro_mov">Buscar movimiento</label>
+      <div class="movimientos-search-row">
+        <input type="text" placeholder="Buscar por movimiento, cliente o dato nuevo..." id="filtro_mov" value="{{ search or '' }}">
+        <button type="button" onclick="aplicarFiltro()" class="movimientos-search-btn"><i class="fa fa-search"></i> Buscar</button>
+      </div>
+    </div>
+
+    <div class="movimientos-field">
+      <label for="filtro_fecha">Fecha</label>
+      <input type="date" id="filtro_fecha" value="{{ fecha or '' }}" onchange="filtrarPorFecha()">
+    </div>
+  </div>
+
+  <div class="movimientos-table-wrap">
+    <table id="tabla_movimientos" class="movimientos-table">
+      <thead>
+        <tr>
+          <th>Agente</th>
+          <th>Movimiento</th>
+          <th>Fecha</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for i in tablas %}
+        <tr>
+          <td data-label="Agente">
+            <span class="movimientos-agent"><i class="fa fa-headphones"></i> {{i[2] or 'Sin agente'}}</span>
+          </td>
+          <td data-label="Movimiento">
+            <span class="movimientos-main-text">{{ i[0] }}</span>
+            {% if i[3] %}
+            <br>
+            <span class="movimientos-detail"><i class="fa fa-user-circle"></i> {{i[3]}}</span>
+            {% endif %}
+            {% if i[4] %}
+            <div class="movimientos-new-data"><strong>Dato nuevo:</strong> {{i[4]}}</div>
+            {% endif %}
+          </td>
+          <td data-label="Fecha"><span class="movimientos-date">{{ i[1] }}</span></td>
+        </tr>
+        {% else %}
+        <tr>
+          <td class="movimientos-empty" colspan="3">No hay movimientos para los filtros seleccionados.</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="pagination">
+    {% if current_page > 1 %}
+    <a href="{{ url_for('movimientos', page=current_page - 1, fecha=fecha, search=search) }}">Anterior</a>
+    {% endif %}
+
+    {% set start_page = current_page - 2 if current_page - 2 > 1 else 1 %}
+    {% set end_page = current_page + 8 if current_page + 8 < total_pages else total_pages %}
+
+    {% for page in range(start_page, end_page + 1) %}
+    <a href="{{ url_for('movimientos', page=page, fecha=fecha, search=search) }}" class="{{ 'active' if page == current_page else '' }}">{{ page }}</a>
+    {% endfor %}
+
+    {% if current_page < total_pages %}
+    <a href="{{ url_for('movimientos', page=current_page + 1, fecha=fecha, search=search) }}">Siguiente</a>
+    {% endif %}
+  </div>
+</div>
+
+<script>
+  function aplicarFiltro() {
+    const filtro = document.getElementById('filtro_mov').value;
+    const currentUrl = new URL(window.location.href);
+    if (filtro) {
+      currentUrl.searchParams.set('search', filtro);
+    } else {
+      currentUrl.searchParams.delete('search');
+    }
+    currentUrl.searchParams.set('page', 1);
+    window.location.href = currentUrl.toString();
+  }
+
+  function filtrarPorFecha() {
+    const fecha = document.getElementById('filtro_fecha').value;
+    const currentUrl = new URL(window.location.href);
+    if (fecha) {
+      currentUrl.searchParams.set('fecha', fecha);
+    } else {
+      currentUrl.searchParams.delete('fecha');
+    }
+    currentUrl.searchParams.set('page', 1);
+    window.location.href = currentUrl.toString();
+  }
+
+  document.getElementById('filtro_mov').addEventListener('keydown', function(event) {
+    if (event.key === 'Enter') {
+      event.preventDefault();
+      aplicarFiltro();
+    }
+  });
+</script>
+{% endblock %}
+
+
+
+
+

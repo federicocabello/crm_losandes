@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Administración Los Andes | Login</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/login-style.css') }}">
+    <link rel="icon" type="image/x-icon" href="{{ url_for('static', filename='img/mount_icon.ico')}}">
+</head>
+<body>
+    <main class="login-shell">
+        <section class="brand-panel" aria-label="Los Andes">
+            <div class="logo-orbit" aria-hidden="true">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+            <img class="brand-logo" src="{{ url_for('static', filename='img/logolosandes2.jpg') }}" alt="Los Andes">
+        </section>
+
+        <form class="login-card" action="/login" method="POST">
+            <div class="login-heading">
+                <p>Administración</p>
+                <h1>Inicio de sesión</h1>
+            </div>
+
+            {% if error %}
+            <p class="login-error">{{ error }}</p>
+            {% endif %}
+
+            <label class="field">
+                <span>Usuario</span>
+                <input type="text" class="login-username" autofocus required placeholder="usuario" name="login_usuario" autocomplete="username">
+            </label>
+
+            <label class="field">
+                <span>Contraseña</span>
+                <input type="password" class="login-password" required placeholder="contraseña" name="login_contra" autocomplete="current-password">
+            </label>
+
+            <button type="submit" name="Login" class="login-submit">Acceder</button>
+        </form>
+    </main>
+</body>
+</html>

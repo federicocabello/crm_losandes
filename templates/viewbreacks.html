@@ -1,0 +1,74 @@
+{% extends 'index.html' %} {% block titulo %} Administración Los Andes | Gestión
+de usuario {% endblock %} {% block body %}
+<div style="margin: 5px 20px">
+  <h1>Breaks del usuario {{ usuario }}</h1>
+
+  <!-- Barra de filtros -->
+  <form action="/usuarios/getBreaks" method="GET" style="margin-bottom: 1rem">
+    <!-- Mantener el usuario en cada búsqueda -->
+    <input type="hidden" name="usuario" value="{{ usuario }}" />
+
+    <label for="date">Fecha de referencia:</label>
+    <input
+      type="date"
+      id="date"
+      name="date"
+      value="{{ ref_date }}"
+      class="fechaRef" />
+
+    <!-- Botones de acción -->
+    <button type="submit" class="buttonBreack" name="scope" value="last5">
+      Últimos 5
+    </button>
+    <button type="submit" class="buttonBreack" name="scope" value="day">
+      Por día
+    </button>
+    <button type="submit" class="buttonBreack" name="scope" value="week">
+      Semanal
+    </button>
+    <button type="submit" class="buttonBreack" name="scope" value="month">
+      Mensual
+    </button>
+  </form>
+
+  <!-- Encabezado del filtro activo -->
+  {% if scope == 'last5' %}
+  <p><strong>Mostrando:</strong> Últimos 5 registros</p>
+  {% elif scope == 'day' %}
+  <p><strong>Mostrando:</strong> Día : {{ ref_date }}</p>
+  {% elif scope == 'week' %}
+  <p><strong>Mostrando:</strong> Última semana (lun–dom)</p>
+  {% elif scope == 'month' %}
+  <p><strong>Mostrando:</strong> Mes de {{ ref_date[:7] }}</p>
+  {% endif %}
+
+  <!-- Resumen del rango -->
+  <div>
+    <strong>Resumen:</strong>
+    <span style="margin-left: 0.5rem">Total tiempo = {{ total_str }}</span>
+    <span style="margin-left: 1rem">Registros = {{ n_registros }}</span>
+  </div>
+
+  <!-- Listado -->
+  {% if tablas and tablas|length > 0 %} {% for i in tablas %}
+  <div id="main-content">
+    <main>
+      <!-- Mantengo tu form original -->
+      <form action="/usuarios/editarusuario" method="POST" name="form_mod_user">
+        <div class="row">
+          <div class="column">
+            <p>
+              {{ i[0] }} Minutos {{ i[1] }} Segundos el día {{ i[3].date() }}
+            </p>
+          </div>
+        </div>
+        <button type="submit" id="submit_moduser" hidden></button>
+      </form>
+    </main>
+  </div>
+  {% endfor %} {% else %}
+  <p>No hay registros para el filtro seleccionado.</p>
+  {% endif %}
+</div>
+
+{% endblock %}

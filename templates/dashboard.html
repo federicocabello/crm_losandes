@@ -1,0 +1,2062 @@
+﻿{% extends 'index.html' %}
+
+{% block titulo %}
+Administración Los Andes | Inicio
+{% endblock %}
+
+{% block css %}
+<style>
+        /* Estilos para la ventana emergente */
+        .popup-modal {
+            display: none; /* Ocultar por defecto */
+            position: absolute;
+            z-index: 1; /* Sobre otros elementos */
+            background-color: #fefefe;
+            border: 1px solid #888;
+            width: 500px;
+            box-shadow: 0px 0px 10px rgba(0,0,0,0.1); /* Sombra ligera */
+            padding: 20px;
+            opacity: 0; /* Inicialmente invisible */
+            transform: scale(0.8); /* Inicialmente reducido */
+            transition: opacity 0.3s ease, transform 0.3s ease; /* Transiciones suaves */
+        }
+        /* Estilos para el botón de cerrar */
+        .popup-close {
+            color: #aaa;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .popup-close:hover,
+        .popup-close:focus {
+            color: black;
+        }
+        /* Clase para mostrar el modal con animación */
+        .popup-modal.show {
+            display: block;
+            opacity: 1; /* Totalmente visible */
+            transform: scale(1); /* Tamaño normal */
+        }
+
+        .td_empresa{
+          text-align: center;
+          color: #6495ED;
+        }
+
+        .btn-empresa {
+          background-color: #6495ED;
+          color: white;
+          text-align: center;
+        }
+
+        .btn-empresa-hidden {
+          background-color: #BDBDBD;
+          color: grey;
+        }
+
+        .btn-empresa, .btn-empresa-hidden {
+          
+          text-align: center;
+            font-family: 'Rubik', sans-serif;
+            border: none;
+            padding: 15px 30px;
+            cursor: pointer;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+            font-size: 14px;
+            font-weight: bold;
+            margin-bottom: 10px;
+            margin-right: 5px;
+            width: 70%;
+            /*text-shadow: 1px 1px 5px black;*/
+        }
+
+        .btn-empresa:hover, .btn-empresa-hidden:hover {
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+            transform: scale(1.05);
+            /*text-shadow: none;*/
+        }
+
+        .btn-empresa:hover {
+          background-color: white;
+          color: #6495ED;
+          border: 2px solid #6495ED;
+        }
+
+        .btn-empresa-hidden:hover {
+          color: black;
+          border: 2px solid black;
+        }
+
+        .btn-empresa:active, .btn-empresa-hidden:active {
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+            transform: scale(0.95);
+        }
+
+        .td_empresa_nombre {
+          text-align: center;
+          vertical-align: top;
+        }
+
+        :root {
+          --dash-ink: #172033;
+          --dash-muted: #667085;
+          --dash-line: rgba(23, 32, 51, 0.12);
+          --dash-panel: rgba(255, 255, 255, 0.92);
+          --dash-teal: #0f766e;
+          --dash-green: #16a34a;
+          --dash-blue: #2563eb;
+          --dash-gold: #f59e0b;
+          --dash-red: #dc2626;
+        }
+
+        body {
+          background: #f4f6f8 !important;
+          background-size: auto !important;
+          color: var(--dash-ink);
+          position: relative;
+        }
+
+        body::before {
+          content: none;
+        }
+
+        #main-content {
+          position: relative;
+          z-index: 1;
+          width: calc(100% - 16px);
+          max-width: none;
+          margin: 0 auto;
+          padding: 14px 0 34px;
+          border: none;
+          border-radius: 0;
+          background: transparent;
+          box-shadow: none;
+          backdrop-filter: none;
+          animation: dashboard-enter 220ms ease-out both;
+        }
+
+        #main-content > h1 {
+          margin: 0 0 16px;
+          padding: 14px 16px;
+          border: 1px solid var(--dash-line);
+          border-radius: 10px;
+          color: var(--dash-ink);
+          background: #ffffff;
+          box-shadow: none;
+          font-size: clamp(1.15rem, 1.6vw, 1.55rem);
+          font-weight: 800;
+          letter-spacing: 0;
+        }
+
+        #main-content > .icon-container:first-of-type button,
+        #main-content > span[style*="left: 97.5%"] button {
+          position: static !important;
+          display: inline-grid;
+          place-items: center;
+          width: 42px;
+          height: 42px;
+          padding: 0 !important;
+          border-radius: 12px;
+          background: white !important;
+          box-shadow: none;
+          border: 1px solid var(--dash-line);
+          transition: transform 180ms ease, box-shadow 180ms ease, background 180ms ease;
+        }
+
+        #main-content > .icon-container:first-of-type button:hover,
+        #main-content > span[style*="left: 97.5%"] button:hover {
+          transform: none;
+          box-shadow: none;
+          background: #f8fafc !important;
+        }
+
+        #main-content > span[style*="left: 97.5%"] {
+          left: auto !important;
+          right: 24px;
+          top: 106px;
+        }
+
+        table {
+          border-collapse: separate;
+          border-spacing: 0;
+          overflow: hidden;
+          border: 1px solid var(--dash-line);
+          border-radius: 10px;
+          background: #ffffff !important;
+          box-shadow: none !important;
+          animation: table-rise 220ms ease-out both;
+        }
+
+        th {
+          border-radius: 0 !important;
+          background: #172033 !important;
+          color: #fff !important;
+          letter-spacing: 0;
+          font-weight: 800;
+        }
+
+        td {
+          border-bottom: 1px solid rgba(23, 32, 51, 0.08);
+        }
+
+        tr:last-child td {
+          border-bottom: none;
+        }
+
+        tr {
+          transition: background 180ms ease, transform 180ms ease;
+        }
+
+        table:not(:first-of-type) tr:hover {
+          background: rgba(15, 118, 110, 0.045);
+        }
+
+        .td_empresa {
+          color: var(--dash-ink);
+          padding: 18px 8px 8px;
+        }
+
+        #main-content > table:first-of-type {
+          width: 100% !important;
+          margin: 22px 0 28px !important;
+          table-layout: fixed;
+        }
+
+        #main-content > table:first-of-type tr {
+          display: flex;
+          justify-content: space-around;
+          align-items: stretch;
+          gap: 12px;
+        }
+
+        #main-content > table:first-of-type td {
+          flex: 1 1 0;
+          min-width: 0;
+        }
+
+        .td_empresa img {
+          max-height: 56px;
+          object-fit: contain;
+          filter: none;
+          transition: transform 220ms ease, filter 220ms ease;
+        }
+
+        .td_empresa:hover img {
+          transform: translateY(-2px);
+          filter: none;
+        }
+
+        .td_empresa h3 {
+          margin: 10px 0 2px;
+          color: var(--dash-muted);
+          font-size: 0.78rem;
+          font-weight: 800;
+          letter-spacing: 0.03em;
+        }
+
+        .td_empresa_nombre {
+          padding: 8px 10px 18px;
+        }
+
+        .btn-empresa,
+        .btn-empresa-hidden {
+          width: min(100%, 13rem);
+          min-height: 44px;
+          border-radius: 10px;
+          box-shadow: none;
+          transition: transform 180ms ease, box-shadow 180ms ease, background 180ms ease, color 180ms ease;
+        }
+
+        .btn-empresa {
+          background: #2563eb;
+        }
+
+        .btn-empresa-hidden {
+          background: #e5e7eb;
+          color: #667085;
+          box-shadow: none;
+        }
+
+        .btn-empresa:hover,
+        .btn-empresa-hidden:hover {
+          border: none;
+          transform: none;
+          box-shadow: none;
+        }
+
+        .btn-empresa:hover {
+          background: #0f766e;
+          color: #fff;
+        }
+
+        .animated-border {
+          position: relative;
+          border: 1px solid rgba(15, 118, 110, 0.22) !important;
+          box-shadow: none !important;
+        }
+
+        .animated-border::after {
+          content: none;
+        }
+
+        .icon-container i,
+        .icon-container img {
+          transition: transform 160ms ease, filter 160ms ease;
+        }
+
+        .icon-container:hover i,
+        .icon-container:hover img {
+          transform: none;
+          filter: none;
+        }
+
+        .tooltip {
+          border-radius: 8px;
+          box-shadow: none;
+        }
+
+        @keyframes dashboard-grid {
+          to {
+            background-position: 4.25rem 4.25rem;
+          }
+        }
+
+        @keyframes dashboard-enter {
+          from {
+            opacity: 0;
+            transform: translateY(12px);
+          }
+        }
+
+        @keyframes table-rise {
+          from {
+            opacity: 0;
+            transform: translateY(10px);
+          }
+        }
+
+        @keyframes sheen {
+          0%, 45% {
+            transform: translateX(-100%);
+          }
+          75%, 100% {
+            transform: translateX(100%);
+          }
+        }
+
+        @media (max-width: 900px) {
+          body {
+            overflow-x: auto;
+          }
+
+          #main-content {
+            width: calc(100% - 10px);
+            padding: 10px 0 24px;
+            margin-top: 0;
+          }
+
+          #main-content > h1 {
+            font-size: 1.2rem;
+          }
+
+          table {
+            min-width: 720px;
+          }
+
+          #main-content > table:first-of-type {
+            min-width: 980px;
+          }
+        }
+
+@media (prefers-reduced-motion: reduce) {
+          *,
+          *::before,
+          *::after {
+            animation-duration: 0.001ms !important;
+            animation-iteration-count: 1 !important;
+            transition-duration: 0.001ms !important;
+          }
+        }
+
+        .dashboard-titlebar {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 14px;
+          margin-bottom: 16px;
+          padding: 4px 2px 14px;
+          border-bottom: 1px solid rgba(15, 23, 42, 0.1);
+          border-radius: 0;
+          background: transparent;
+          box-shadow: none;
+        }
+
+        .dashboard-titlebar h1 {
+          margin: 0;
+          color: #16213a;
+          font-size: clamp(1.2rem, 1.7vw, 1.75rem);
+          font-weight: 900;
+        }
+
+        .dashboard-actions {
+          display: flex;
+          align-items: center;
+          gap: 10px;
+          flex-wrap: wrap;
+        }
+
+        .dashboard-action {
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          gap: 8px;
+          min-width: 154px;
+          height: 42px;
+          padding: 0 14px;
+          border: 0;
+          border-radius: 999px;
+          color: #fff;
+          font-family: 'Rubik', sans-serif;
+          font-size: 14px;
+          font-weight: 900;
+          cursor: pointer;
+          box-shadow: 0 12px 24px rgba(15, 23, 42, 0.14);
+          transition: transform 160ms ease, box-shadow 160ms ease, filter 160ms ease;
+        }
+
+        .dashboard-action:hover {
+          transform: translateY(-1px);
+          filter: saturate(1.08);
+          box-shadow: 0 16px 30px rgba(15, 23, 42, 0.18);
+        }
+
+        .dashboard-action:active {
+          transform: translateY(0);
+        }
+
+        .dashboard-action.add-company {
+          background: linear-gradient(135deg, #059669, #0f766e);
+        }
+
+        .dashboard-action.edit-company {
+          background: linear-gradient(135deg, #f59e0b, #d97706);
+        }
+
+        .dashboard-action.edit-company.is-active {
+          background: linear-gradient(135deg, #475569, #1f2937);
+        }
+
+        .dashboard-action i {
+          font-size: 15px;
+        }
+
+        #main-content > h1 {
+          display: none;
+        }
+
+        .dashboard-main-layout {
+          display: grid;
+          grid-template-columns: minmax(0, 1fr) minmax(340px, 420px);
+          gap: 18px;
+          align-items: start;
+          margin-bottom: 25px;
+        }
+
+        .dashboard-primary,
+        .dashboard-side {
+          min-width: 0;
+        }
+
+        .dashboard-side {
+          display: flex;
+          flex-direction: column;
+          gap: 12px;
+          position: sticky;
+          top: 76px;
+        }
+
+        .payments-disclosure {
+          box-shadow: none !important;
+          margin-bottom: 0;
+        }
+
+        .task-disclosure {
+          margin-bottom: 14px;
+          border: none;
+          background: transparent;
+        }
+
+        .task-disclosure summary {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 10px;
+          min-height: 48px;
+          padding: 11px 15px;
+          border: 1px solid rgba(15, 23, 42, 0.1);
+          border-radius: 12px;
+          color: #1e3a8a;
+          background: linear-gradient(135deg, #eff6ff, #ecfdf5);
+          font-weight: 900;
+          cursor: pointer;
+          list-style: none;
+          user-select: none;
+        }
+
+        .task-disclosure.pending summary {
+          color: #5b21b6;
+          background: linear-gradient(135deg, #f5f3ff, #eff6ff);
+        }
+
+        .task-disclosure.reminders summary {
+          color: #92400e;
+          background: linear-gradient(135deg, #fffbeb, #fff7ed);
+        }
+
+        .task-disclosure summary::-webkit-details-marker {
+          display: none;
+        }
+
+        .task-disclosure summary::after {
+          content: "\f078";
+          font-family: FontAwesome;
+          font-size: 12px;
+          transition: transform 160ms ease;
+        }
+
+        .task-disclosure[open] summary::after {
+          transform: rotate(180deg);
+        }
+
+        .task-disclosure summary span {
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          min-width: 28px;
+          height: 24px;
+          margin-left: auto;
+          border-radius: 999px;
+          background: rgba(255, 255, 255, 0.74);
+          color: inherit;
+          font-size: 12px;
+          font-weight: 900;
+        }
+
+        .task-disclosure table {
+          margin-top: 8px !important;
+        }
+
+        .payments-disclosure.due-today {
+          border-color: rgba(249, 115, 22, 0.3);
+        }
+
+        .payments-disclosure.overdue {
+          border-color: rgba(220, 38, 38, 0.3);
+        }
+
+        .payments-disclosure.upcoming {
+          border-color: rgba(245, 158, 11, 0.32);
+        }
+
+        .payments-disclosure.due-today summary {
+          color: #9a3412;
+          background: linear-gradient(135deg, #fff7ed, #ffedd5);
+        }
+
+        .payments-disclosure.overdue summary {
+          color: #991b1b;
+          background: linear-gradient(135deg, #fef2f2, #fee2e2);
+        }
+
+        .payments-disclosure.upcoming summary {
+          color: #7c2d12;
+          background: linear-gradient(135deg, #fff7ed, #fffbeb);
+        }
+
+        .payments-disclosure.due-today th {
+          background: linear-gradient(135deg, #f97316, #ea580c) !important;
+        }
+
+        .payments-disclosure.overdue th {
+          background: linear-gradient(135deg, #dc2626, #991b1b) !important;
+        }
+
+        .payments-disclosure.upcoming th {
+          background: linear-gradient(135deg, #f59e0b, #ca8a04) !important;
+          color: #fff !important;
+        }
+
+        .payments-disclosure {
+          border-radius: 0;
+          background: transparent;
+          border: none;
+          overflow: hidden;
+        }
+
+        .payments-disclosure summary {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 10px;
+          min-height: 46px;
+          padding: 10px 14px;
+          border: 1px solid rgba(15, 23, 42, 0.1);
+          border-radius: 10px;
+          font-weight: 900;
+          cursor: pointer;
+          list-style: none;
+          user-select: none;
+        }
+
+        .payments-disclosure summary::-webkit-details-marker {
+          display: none;
+        }
+
+        .payments-disclosure summary::after {
+          content: "\f078";
+          font-family: FontAwesome;
+          font-size: 12px;
+          transition: transform 160ms ease;
+        }
+
+        .payments-disclosure summary span {
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          min-width: 28px;
+          height: 24px;
+          margin-left: auto;
+          border-radius: 999px;
+          background: rgba(255, 255, 255, 0.7);
+          color: inherit;
+          font-size: 12px;
+          font-weight: 900;
+        }
+
+        .payments-disclosure[open] summary::after {
+          transform: rotate(180deg);
+        }
+
+        .payments-disclosure table {
+          width: 100% !important;
+          margin: 8px 0 0 !important;
+          border-radius: 10px;
+          font-size: 14px;
+        }
+
+        .dashboard-side th,
+        .dashboard-side td {
+          font-size: 13px;
+        }
+
+        .dashboard-side td[style*="font-size: 22px"] {
+          font-size: 18px !important;
+        }
+
+        .task-section-title {
+          position: relative;
+          padding: 14px 18px !important;
+          text-align: left !important;
+          color: #fff !important;
+          background: linear-gradient(135deg, #1d4ed8, #0f766e) !important;
+          font-size: 17px !important;
+          letter-spacing: 0;
+          border-radius: 12px !important;
+        }
+
+        .task-section-title.pending {
+          background: linear-gradient(135deg, #7c3aed, #2563eb) !important;
+        }
+
+        .task-section-title img {
+          width: 22px;
+          height: 22px;
+          margin-right: 8px;
+          vertical-align: -5px;
+          filter: brightness(0) invert(1);
+        }
+
+        .task-section-title small {
+          display: block;
+          margin-top: 4px;
+          color: rgba(255, 255, 255, 0.78);
+          font-size: 12px;
+          font-weight: 700;
+        }
+
+        .dashboard-primary table tr:nth-child(2) th:first-child,
+        .animated-border tr:nth-child(3) th:first-child,
+        .task-disclosure table tr:first-child td:first-child,
+        .task-disclosure table tr:first-child th:first-child,
+        .dashboard-side table tr:first-child th:first-child,
+        .dashboard-side table tr:nth-child(2) th:first-child {
+          border-top-left-radius: 10px;
+          border-bottom-left-radius: 10px;
+        }
+
+        .dashboard-primary table tr:nth-child(2) th:last-child,
+        .animated-border tr:nth-child(3) th:last-child,
+        .task-disclosure table tr:first-child th:last-child,
+        .dashboard-side table tr:first-child th:last-child,
+        .dashboard-side table tr:nth-child(2) th:last-child {
+          border-top-right-radius: 10px;
+          border-bottom-right-radius: 10px;
+        }
+
+        .dashboard-side table tr:first-child th[colspan] {
+          border-radius: 12px !important;
+          padding: 12px 14px !important;
+          overflow: hidden;
+        }
+
+        .dashboard-primary table tr:nth-child(2) th,
+        .task-disclosure table tr:first-child td,
+        .task-disclosure table tr:first-child th,
+        .dashboard-side table tr:first-child th,
+        .animated-border tr:nth-child(3) th {
+          background: #f8fafc !important;
+          color: #334155 !important;
+          border-bottom: 1px solid rgba(15, 23, 42, 0.12);
+          font-size: 12px;
+          font-weight: 900;
+          text-transform: uppercase;
+          padding: 10px 12px !important;
+          text-align: left;
+        }
+
+        .dashboard-primary table td {
+          line-height: 1.35;
+          padding: 12px 12px;
+          vertical-align: top;
+          color: #25324a;
+        }
+
+        .dashboard-primary table tr:hover td {
+          background: rgba(15, 118, 110, 0.035);
+        }
+
+        .dashboard-primary table tr td:first-child,
+        .dashboard-primary table tr th:first-child {
+          width: 44px;
+          text-align: center;
+        }
+
+        .dashboard-primary table tr td:nth-child(2),
+        .dashboard-primary table tr th:nth-child(2) {
+          width: 12%;
+        }
+
+        .dashboard-primary table tr td:nth-child(3),
+        .dashboard-primary table tr th:nth-child(3) {
+          width: 22%;
+        }
+
+        .dashboard-primary table tr td:nth-child(4),
+        .dashboard-primary table tr th:nth-child(4) {
+          width: 40%;
+        }
+
+        .dashboard-primary table tr td:nth-child(5),
+        .dashboard-primary table tr th:nth-child(5) {
+          width: 22%;
+        }
+
+        .dashboard-primary table tr td:last-child {
+          text-align: center;
+        }
+
+        .dashboard-primary select {
+          min-height: 30px;
+          border: 1px solid rgba(15, 23, 42, 0.14) !important;
+          border-radius: 8px;
+          background: #fff !important;
+        }
+
+        .dashboard-primary tr td:first-child {
+          padding: 10px 6px !important;
+        }
+
+        .dashboard-primary tr td:first-child .icon-container {
+          display: inline-grid;
+          place-items: center;
+          width: 34px;
+          height: 34px;
+          margin: 0;
+          border-radius: 999px;
+          background: #e0f2fe;
+          border: 1px solid rgba(14, 116, 144, 0.18);
+          color: #0e7490;
+          cursor: pointer;
+        }
+
+        .dashboard-primary tr td:first-child .icon-container:hover {
+          background: #ccfbf1;
+          border-color: rgba(15, 118, 110, 0.26);
+        }
+
+        .dashboard-primary tr td:first-child .icon-container i {
+          color: #0e7490;
+          pointer-events: none;
+        }
+
+        .dashboard-primary tr td:first-child select {
+          position: absolute;
+          inset: 0;
+          width: 34px !important;
+          height: 34px;
+          min-height: 34px;
+          opacity: 0;
+          cursor: pointer;
+        }
+
+        .dashboard-primary .icon-container i {
+          color: #0f766e;
+        }
+
+        .dashboard-primary .fa-thumbs-down,
+        .dashboard-primary [style*="color: red"] i {
+          color: #dc2626 !important;
+        }
+
+        .dashboard-primary .animated-border {
+          border-color: rgba(124, 58, 237, 0.22) !important;
+        }
+
+        .dashboard-primary .animated-border tr td:first-child,
+        .dashboard-primary .animated-border tr th:first-child {
+          width: 44px;
+        }
+
+        .dashboard-primary .animated-border tr td:nth-child(2),
+        .dashboard-primary .animated-border tr th:nth-child(2) {
+          width: 12%;
+        }
+
+        .dashboard-primary .animated-border tr td:nth-child(3),
+        .dashboard-primary .animated-border tr th:nth-child(3) {
+          width: 20%;
+        }
+
+        .dashboard-primary .animated-border tr td:nth-child(4),
+        .dashboard-primary .animated-border tr th:nth-child(4) {
+          width: 38%;
+        }
+
+        .dashboard-primary .animated-border tr td:nth-child(5),
+        .dashboard-primary .animated-border tr th:nth-child(5) {
+          width: 24%;
+        }
+
+        .dashboard-primary .animated-border tr td:nth-child(6),
+        .dashboard-primary .animated-border tr th:nth-child(6) {
+          width: 62px;
+          text-align: center;
+        }
+
+        .dashboard-primary td .icon-container,
+        .dashboard-side td .icon-container {
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          width: 28px;
+          height: 28px;
+          margin: 0 3px 3px 0;
+          border-radius: 8px;
+          background: #f1f5f9;
+          border: 1px solid rgba(15, 23, 42, 0.08);
+          color: #0f766e;
+          vertical-align: middle;
+        }
+
+        .dashboard-primary td .icon-container:hover,
+        .dashboard-side td .icon-container:hover {
+          background: #ecfdf5;
+          border-color: rgba(15, 118, 110, 0.24);
+        }
+
+        .dashboard-side td:first-child .icon-container {
+          margin: 0 6px 0 0;
+          vertical-align: middle;
+          transform: translateY(-1px);
+        }
+
+        .dashboard-primary td .icon-container i,
+        .dashboard-side td .icon-container i {
+          margin: 0 !important;
+          color: inherit;
+          font-size: 14px;
+        }
+
+        .dashboard-primary td .icon-container img,
+        .dashboard-side td .icon-container img {
+          width: 15px !important;
+          height: 15px !important;
+          margin: 0 !important;
+          padding: 0 !important;
+        }
+
+        .dashboard-primary tr td:nth-child(2) > .icon-container {
+          display: inline-block;
+          width: 100%;
+          max-width: 190px;
+          height: auto;
+          margin: 0;
+          padding: 0;
+          background: transparent;
+          border: 0;
+          border-radius: 0;
+          color: inherit;
+        }
+
+        .dashboard-primary tr td:nth-child(2) > .icon-container:hover {
+          background: transparent;
+          border-color: transparent;
+        }
+
+        .dashboard-primary tr td:nth-child(2) > .icon-container select {
+          position: static;
+          width: 100% !important;
+          min-width: 126px;
+          min-height: 34px;
+          padding: 6px 26px 6px 10px;
+          opacity: 1;
+          color: #0f172a !important;
+          background: #ffffff !important;
+          border: 1px solid rgba(15, 23, 42, 0.14) !important;
+          border-radius: 8px;
+          box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
+        }
+
+        .dashboard-primary .tooltip,
+        .dashboard-side .tooltip {
+          position: absolute;
+          left: 50%;
+          right: auto;
+          bottom: calc(100% + 8px);
+          width: max-content;
+          max-width: min(260px, 70vw);
+          margin-left: 0;
+          padding: 6px 8px;
+          transform: translateX(-50%);
+          border: none;
+          border-radius: 8px;
+          background: #111827 !important;
+          color: #fff;
+          box-shadow: 0 12px 24px rgba(15, 23, 42, 0.22);
+          white-space: normal;
+          line-height: 1.25;
+          text-align: center;
+          z-index: 80;
+          pointer-events: none;
+        }
+
+        .dashboard-primary .tooltip::after,
+        .dashboard-side .tooltip::after {
+          content: "";
+          position: absolute;
+          left: 50%;
+          top: 100%;
+          transform: translateX(-50%);
+          border: 6px solid transparent;
+          border-top-color: #111827;
+        }
+
+        .dashboard-primary td:first-child .tooltip {
+          left: 0;
+          transform: none;
+        }
+
+        .dashboard-primary td:first-child .tooltip::after {
+          left: 16px;
+          transform: none;
+        }
+
+        .dashboard-primary tr td:last-child .tooltip,
+        .dashboard-side tr td:last-child .tooltip {
+          left: auto;
+          right: 0;
+          transform: none;
+        }
+
+        .dashboard-primary tr td:last-child .tooltip::after,
+        .dashboard-side tr td:last-child .tooltip::after {
+          left: auto;
+          right: 12px;
+          transform: none;
+        }
+
+        .dashboard-primary .fa-thumbs-down {
+          color: #dc2626 !important;
+        }
+
+        .dashboard-primary .fa-vcard,
+        .dashboard-primary .fa-volume-control-phone {
+          color: #2563eb !important;
+        }
+
+        .dashboard-primary .fa-check {
+          color: #16a34a !important;
+        }
+
+        .popup-backdrop {
+          position: fixed;
+          inset: 0;
+          z-index: 59;
+          background: rgba(15, 23, 42, 0.26);
+          opacity: 0;
+          transition: opacity 180ms ease;
+        }
+
+        .popup-backdrop.show {
+          opacity: 1;
+        }
+
+        .popup-modal {
+          position: fixed !important;
+          top: 50% !important;
+          right: auto !important;
+          left: 50% !important;
+          z-index: 60 !important;
+          width: min(430px, calc(100vw - 32px)) !important;
+          border: 1px solid rgba(15, 118, 110, 0.18) !important;
+          border-radius: 16px !important;
+          background: #ffffff !important;
+          box-shadow: 0 28px 70px rgba(15, 23, 42, 0.24) !important;
+          transform: translate(-50%, -46%) scale(0.96) !important;
+          transform-origin: center;
+          padding: 0 !important;
+          overflow: hidden;
+        }
+
+        .popup-modal.show {
+          transform: translate(-50%, -50%) scale(1) !important;
+        }
+
+        .company-menu-header {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 12px;
+          padding: 16px 18px;
+          color: #fff;
+          background: linear-gradient(135deg, #059669, #0f766e);
+        }
+
+        .company-menu-header h3 {
+          margin: 0;
+          font-size: 16px;
+        }
+
+        .company-menu-body {
+          padding: 18px;
+        }
+
+        .popup-modal p {
+          margin: 0 0 10px;
+          color: #16213a;
+          font-weight: 900;
+        }
+
+        .popup-modal input {
+          height: 42px;
+          border: 1px solid rgba(15, 118, 110, 0.22);
+          border-radius: 10px;
+          padding: 0 12px;
+          color: #0f766e !important;
+        }
+
+        .popup-modal #submitBtn {
+          height: 42px;
+          border-radius: 10px;
+          background: linear-gradient(135deg, #059669, #0f766e);
+          font-weight: 900;
+        }
+
+        .popup-close {
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          width: 34px;
+          height: 34px;
+          border: 0;
+          border-radius: 999px;
+          background: rgba(255, 255, 255, 0.16);
+          color: #fff;
+          float: none;
+          line-height: 1;
+        }
+
+        .popup-close:hover,
+        .popup-close:focus {
+          background: rgba(255, 255, 255, 0.24);
+          color: #fff;
+        }
+
+        @media (max-width: 1180px) {
+          .dashboard-main-layout {
+            display: block;
+          }
+
+          .dashboard-side {
+            display: block;
+            position: static;
+          }
+
+          .payments-disclosure {
+            margin-bottom: 12px;
+          }
+        }
+
+        @media (max-width: 720px) {
+          .dashboard-titlebar {
+            align-items: stretch;
+            flex-direction: column;
+          }
+
+          .dashboard-actions {
+            width: 100%;
+          }
+
+          .dashboard-action {
+            flex: 1 1 160px;
+          }
+        }
+</style>
+{% endblock %}
+
+{% block body %}
+<div id="main-content">
+  <div class="dashboard-titlebar">
+    <h1>Bienvenido {{ current_user.fullname }}</h1>
+    <div class="dashboard-actions">
+      <button class="dashboard-action add-company" id="openPopupBtn" type="button"><i class="fa fa-plus"></i> Nueva empresa</button>
+      <button class="dashboard-action edit-company" id="toggleEditCompaniesBtn" type="button" onclick="mostrarEditarEmpresas()"><i class="fa fa-pencil"></i> Editar empresas</button>
+    </div>
+  </div>
+    <!--TABLA DE EMPRESAS-->
+    <table style="width: 100%; background: none; box-shadow: none; margin: 0 auto;">
+      <tr>
+        <td class="td_empresa">
+          <img src="{{ url_for('static', filename='img/empresas-alojamientos.png') }}" style="max-width: 30%;">
+          <h3>ALOJAMIENTOS</h3>
+        </td>
+        <td class="td_empresa">
+          <img src="{{ url_for('static', filename='img/empresas-inmuebles.png') }}" style="max-width: 30%;">
+          <h3>VENTA DE INMUEBLES</h3>
+        </td>
+        <td class="td_empresa">
+          <img src="{{ url_for('static', filename='img/empresas-apartamentos.png') }}" style="max-width: 30%;">
+          <h3>RENTA DE APARTAMENTOS</h3>
+        </td>
+        <td class="td_empresa">
+          <img src="{{ url_for('static', filename='img/empresas-camaras.png') }}" style="max-width: 30%; margin-right: -5px;">
+          <img src="{{ url_for('static', filename='img/empresas-internet.png') }}" style="max-width: 30%; margin-left: -5px;">
+          <h3>TS NETWORK</h3>
+        </td>
+        <td class="td_empresa">
+          <img src="{{ url_for('static', filename='img/empresas-carros.png') }}" style="max-width: 30%;">
+          <h3>PUBLICIDAD</h3>
+        </td> 
+        <td class="td_empresa">
+          <img src="{{ url_for('static', filename='img/empresas-articulos.png') }}" style="max-width: 30%;">
+          <h3>VENTA DE ARTÍCULOS</h3>
+        </td>
+        <td class="td_empresa">
+          <img src="{{ url_for('static', filename='img/empresas-vacantes.png') }}" style="max-width: 30%;">
+          <h3>CONTACTOS PARA VACANTES</h3>
+        </td>
+        <td class="td_empresa">
+          <img src="{{ url_for('static', filename='img/empresas-finanzas.png') }}" style="max-width: 50%;">
+          <h3>FINANZAS</h3>
+        </td>
+      </tr>
+      <tr>
+        <td class="td_empresa_nombre">
+          {% for e in empresas %}
+          {% if e[1] == 'ALOJAMIENTOS' %}
+          <button class={% if e[2] %}"btn-empresa"{% else %}"btn-empresa-hidden" hidden{% endif %} onclick="location.replace('empresas/'+'{{e[0]}}')">{{e[0]}}</button>
+          <span class="span-empresa" hidden><span class="icon-container"><i class="fa fa-pencil" style="margin-right: 5px; cursor: pointer; color: gray;" onclick="modificarEmpresa('editar', '{{e[0]}}')"></i><span class="tooltip" id="tooltip-editar" style="background-color: gray; border: 1px white solid;">Editar "{{e[0]}}"</span></span><span class="icon-container"><i class="fa fa-trash" style="color: red; cursor: pointer;" onclick="confirmarEliminarEmpresa('{{e[0]}}')"></i><span class="tooltip" id="tooltip-editar" style="background-color: red; border: 1px white solid;">Eliminar "{{e[0]}}"</span></span>
+            <span class="icon-container">
+            <i class={% if e[2] %}"fa fa-eye-slash" onclick="modificarEmpresa('visible', '{{e[0]}}', '0')"{% else %}"fa fa-eye" onclick="modificarEmpresa('visible', '{{e[0]}}', '1')"{% endif%} style="cursor: pointer;"></i>
+            <span class="tooltip" id="tooltip-editar" style="background-color: grey; border: 1px white solid;">{% if e[2] %}Ocultar{% else %}Mostrar{% endif %} "{{e[0]}}"
+            </span></span>
+          </span>
+          {% endif %}
+          {% endfor %}
+        </td>
+        <td class="td_empresa_nombre">
+          {% for e in empresas %}
+          {% if e[1] == 'VENTA DE INMUEBLES' %}
+          <button class={% if e[2] %}"btn-empresa"{% else %}"btn-empresa-hidden" hidden{% endif %} onclick="location.replace('empresas/'+'{{e[0]}}')">{{e[0]}}</button>
+          <span class="span-empresa" hidden><span class="icon-container"><i class="fa fa-pencil" style="margin-right: 5px; cursor: pointer; color: gray;" onclick="modificarEmpresa('editar', '{{e[0]}}')"></i><span class="tooltip" id="tooltip-editar" style="background-color: gray; border: 1px white solid;">Editar "{{e[0]}}"</span></span><span class="icon-container"><i class="fa fa-trash" style="color: red; cursor: pointer;" onclick="confirmarEliminarEmpresa('{{e[0]}}')"></i><span class="tooltip" id="tooltip-editar" style="background-color: red; border: 1px white solid;">Eliminar "{{e[0]}}"</span></span>
+            <span class="icon-container">
+            <i class={% if e[2] %}"fa fa-eye-slash" onclick="modificarEmpresa('visible', '{{e[0]}}', '0')"{% else %}"fa fa-eye" onclick="modificarEmpresa('visible', '{{e[0]}}', '1')"{% endif%} style="cursor: pointer;"></i>
+            <span class="tooltip" id="tooltip-editar" style="background-color: grey; border: 1px white solid;">{% if e[2] %}Ocultar{% else %}Mostrar{% endif %} "{{e[0]}}"
+            </span></span>
+          </span>
+          {% endif %}
+          {% endfor %}
+        </td>
+        <td class="td_empresa_nombre">
+          {% for e in empresas %}
+          {% if e[1] == 'RENTA DE INMUEBLES' %}
+          <button class={% if e[2] %}"btn-empresa"{% else %}"btn-empresa-hidden" hidden{% endif %} onclick="location.replace('empresas/'+'{{e[0]}}')">{{e[0]}}</button>
+          <span class="span-empresa" hidden><span class="icon-container"><i class="fa fa-pencil" style="margin-right: 5px; cursor: pointer; color: gray;" onclick="modificarEmpresa('editar', '{{e[0]}}')"></i><span class="tooltip" id="tooltip-editar" style="background-color: gray; border: 1px white solid;">Editar "{{e[0]}}"</span></span><span class="icon-container"><i class="fa fa-trash" style="color: red; cursor: pointer;" onclick="confirmarEliminarEmpresa('{{e[0]}}')"></i><span class="tooltip" id="tooltip-editar" style="background-color: red; border: 1px white solid;">Eliminar "{{e[0]}}"</span></span>
+            <span class="icon-container">
+            <i class={% if e[2] %}"fa fa-eye-slash" onclick="modificarEmpresa('visible', '{{e[0]}}', '0')"{% else %}"fa fa-eye" onclick="modificarEmpresa('visible', '{{e[0]}}', '1')"{% endif%} style="cursor: pointer;"></i>
+            <span class="tooltip" id="tooltip-editar" style="background-color: grey; border: 1px white solid;">{% if e[2] %}Ocultar{% else %}Mostrar{% endif %} "{{e[0]}}"
+            </span></span>
+          </span>
+          {% endif %}
+          {% endfor %}
+        </td>
+        <td class="td_empresa_nombre">
+          {% for e in empresas %}
+          {% if e[1] == 'TS NETWORK' %}
+          <button class={% if e[2] %}"btn-empresa"{% else %}"btn-empresa-hidden" hidden{% endif %} onclick="location.replace('empresas/'+'{{e[0]}}')">{{e[0]}}</button>
+          <span class="span-empresa" hidden><span class="icon-container"><i class="fa fa-pencil" style="margin-right: 5px; cursor: pointer; color: gray;" onclick="modificarEmpresa('editar', '{{e[0]}}')"></i><span class="tooltip" id="tooltip-editar" style="background-color: gray; border: 1px white solid;">Editar "{{e[0]}}"</span></span><span class="icon-container"><i class="fa fa-trash" style="color: red; cursor: pointer;" onclick="confirmarEliminarEmpresa('{{e[0]}}')"></i><span class="tooltip" id="tooltip-editar" style="background-color: red; border: 1px white solid;">Eliminar "{{e[0]}}"</span></span>
+            <span class="icon-container">
+            <i class={% if e[2] %}"fa fa-eye-slash" onclick="modificarEmpresa('visible', '{{e[0]}}', '0')"{% else %}"fa fa-eye" onclick="modificarEmpresa('visible', '{{e[0]}}', '1')"{% endif%} style="cursor: pointer;"></i>
+            <span class="tooltip" id="tooltip-editar" style="background-color: grey; border: 1px white solid;">{% if e[2] %}Ocultar{% else %}Mostrar{% endif %} "{{e[0]}}"
+            </span></span>
+          </span>
+          {% endif %}
+          {% endfor %}
+        </td>
+        <td class="td_empresa_nombre">
+          {% for e in empresas %}
+          {% if e[1] == 'PUBLICIDAD' %}
+          <button class={% if e[2] %}"btn-empresa"{% else %}"btn-empresa-hidden" hidden{% endif %} onclick="location.replace('empresas/'+'{{e[0]}}')">{{e[0]}}</button>
+          <span class="span-empresa" hidden><span class="icon-container"><i class="fa fa-pencil" style="margin-right: 5px; cursor: pointer; color: gray;" onclick="modificarEmpresa('editar', '{{e[0]}}')"></i><span class="tooltip" id="tooltip-editar" style="background-color: gray; border: 1px white solid;">Editar "{{e[0]}}"</span></span><span class="icon-container"><i class="fa fa-trash" style="color: red; cursor: pointer;" onclick="confirmarEliminarEmpresa('{{e[0]}}')"></i><span class="tooltip" id="tooltip-editar" style="background-color: red; border: 1px white solid;">Eliminar "{{e[0]}}"</span></span>
+            <span class="icon-container">
+            <i class={% if e[2] %}"fa fa-eye-slash" onclick="modificarEmpresa('visible', '{{e[0]}}', '0')"{% else %}"fa fa-eye" onclick="modificarEmpresa('visible', '{{e[0]}}', '1')"{% endif%} style="cursor: pointer;"></i>
+            <span class="tooltip" id="tooltip-editar" style="background-color: grey; border: 1px white solid;">{% if e[2] %}Ocultar{% else %}Mostrar{% endif %} "{{e[0]}}"
+            </span></span>
+          </span>
+          {% endif %}
+          {% endfor %}
+        </td> 
+        <td class="td_empresa_nombre">
+          {% for e in empresas %}
+          {% if e[1] == 'VENTA DE ARTÍCULOS' %}
+          <button class={% if e[2] %}"btn-empresa"{% else %}"btn-empresa-hidden" hidden{% endif %} onclick="location.replace('empresas/'+'{{e[0]}}')">{{e[0]}}</button>
+          <span class="span-empresa" hidden><span class="icon-container"><i class="fa fa-pencil" style="margin-right: 5px; cursor: pointer; color: gray;" onclick="modificarEmpresa('editar', '{{e[0]}}')"></i><span class="tooltip" id="tooltip-editar" style="background-color: gray; border: 1px white solid;">Editar "{{e[0]}}"</span></span><span class="icon-container"><i class="fa fa-trash" style="color: red; cursor: pointer;" onclick="confirmarEliminarEmpresa('{{e[0]}}')"></i><span class="tooltip" id="tooltip-editar" style="background-color: red; border: 1px white solid;">Eliminar "{{e[0]}}"</span></span>
+            <span class="icon-container">
+            <i class={% if e[2] %}"fa fa-eye-slash" onclick="modificarEmpresa('visible', '{{e[0]}}', '0')"{% else %}"fa fa-eye" onclick="modificarEmpresa('visible', '{{e[0]}}', '1')"{% endif%} style="cursor: pointer;"></i>
+            <span class="tooltip" id="tooltip-editar" style="background-color: grey; border: 1px white solid;">{% if e[2] %}Ocultar{% else %}Mostrar{% endif %} "{{e[0]}}"
+            </span></span>
+          </span>
+          {% endif %}
+          {% endfor %}
+        </td>
+        <td class="td_empresa_nombre">
+          {% for e in empresas %}
+          {% if e[1] == 'CONTACTOS PARA VACANTES' %}
+          <button class={% if e[2] %}"btn-empresa"{% else %}"btn-empresa-hidden" hidden{% endif %} onclick="location.replace('empresas/'+'{{e[0]}}')">{{e[0]}}</button>
+          <span class="span-empresa" hidden><span class="icon-container"><i class="fa fa-pencil" style="margin-right: 5px; cursor: pointer; color: gray;" onclick="modificarEmpresa('editar', '{{e[0]}}')"></i><span class="tooltip" id="tooltip-editar" style="background-color: gray; border: 1px white solid;">Editar "{{e[0]}}"</span></span><span class="icon-container"><i class="fa fa-trash" style="color: red; cursor: pointer;" onclick="confirmarEliminarEmpresa('{{e[0]}}')"></i><span class="tooltip" id="tooltip-editar" style="background-color: red; border: 1px white solid;">Eliminar "{{e[0]}}"</span></span>
+            <span class="icon-container">
+            <i class={% if e[2] %}"fa fa-eye-slash" onclick="modificarEmpresa('visible', '{{e[0]}}', '0')"{% else %}"fa fa-eye" onclick="modificarEmpresa('visible', '{{e[0]}}', '1')"{% endif%} style="cursor: pointer;"></i>
+            <span class="tooltip" id="tooltip-editar" style="background-color: grey; border: 1px white solid;">{% if e[2] %}Ocultar{% else %}Mostrar{% endif %} "{{e[0]}}"
+            </span></span>
+          </span>
+          {% endif %}
+          {% endfor %}
+        </td>
+        <td class="td_empresa_nombre">
+          {% for e in empresas %}
+          {% if e[1] == 'FINANZAS' %}
+          <button class={% if e[2] %}"btn-empresa"{% else %}"btn-empresa-hidden" hidden{% endif %} onclick="location.replace('empresas/'+'{{e[0]}}')">{{e[0]}}</button>
+          <span class="span-empresa" hidden><span class="icon-container"><i class="fa fa-pencil" style="margin-right: 5px; cursor: pointer; color: gray;" onclick="modificarEmpresa('editar', '{{e[0]}}')"></i><span class="tooltip" id="tooltip-editar" style="background-color: gray; border: 1px white solid;">Editar "{{e[0]}}"</span></span><span class="icon-container"><i class="fa fa-trash" style="color: red; cursor: pointer;" onclick="confirmarEliminarEmpresa('{{e[0]}}')"></i><span class="tooltip" id="tooltip-editar" style="background-color: red; border: 1px white solid;">Eliminar "{{e[0]}}"</span></span>
+            <span class="icon-container">
+            <i class={% if e[2] %}"fa fa-eye-slash" onclick="modificarEmpresa('visible', '{{e[0]}}', '0')"{% else %}"fa fa-eye" onclick="modificarEmpresa('visible', '{{e[0]}}', '1')"{% endif%} style="cursor: pointer;"></i>
+            <span class="tooltip" id="tooltip-editar" style="background-color: grey; border: 1px white solid;">{% if e[2] %}Ocultar{% else %}Mostrar{% endif %} "{{e[0]}}"
+            </span></span>
+          </span>
+          {% endif %}
+          {% endfor %}
+        </td>
+          {% for e in empresas %}
+          {% if not e[1] %}
+          <td class="td_empresa_nombre">
+            <button class={% if e[2] %}"btn-empresa"{% else %}"btn-empresa-hidden" hidden{% endif %} onclick="location.replace('empresas/'+'{{e[0]}}')">{{e[0]}}</button>
+            <span class="span-empresa" hidden><span class="icon-container"><i class="fa fa-pencil" style="margin-right: 5px; cursor: pointer; color: gray;" onclick="modificarEmpresa('editar', '{{e[0]}}')"></i><span class="tooltip" id="tooltip-editar" style="background-color: gray; border: 1px white solid;">Editar "{{e[0]}}"</span></span><span class="icon-container"><i class="fa fa-trash" style="color: red; cursor: pointer;" onclick="confirmarEliminarEmpresa('{{e[0]}}')"></i><span class="tooltip" id="tooltip-editar" style="background-color: red; border: 1px white solid;">Eliminar "{{e[0]}}"</span></span>
+              <span class="icon-container">
+              <i class={% if e[2] %}"fa fa-eye-slash" onclick="modificarEmpresa('visible', '{{e[0]}}', '0')"{% else %}"fa fa-eye" onclick="modificarEmpresa('visible', '{{e[0]}}', '1')"{% endif%} style="cursor: pointer;"></i>
+              <span class="tooltip" id="tooltip-editar" style="background-color: grey; border: 1px white solid;">{% if e[2] %}Ocultar{% else %}Mostrar{% endif %} "{{e[0]}}"
+              </span></span>
+            </span>
+          </td>
+          
+          {% endif %}
+          {% endfor %}
+      </tr>
+    </table>
+  {% if porvencer == () and vencidos == () and vencehoy == () %}
+  <div style="margin-bottom: 25px;">
+  {% else %}
+  <div class="dashboard-main-layout">
+  {% endif %}
+  <section class="dashboard-primary">
+    <details class="task-disclosure today" open>
+    <summary><i class="fa fa-calendar-check-o"></i> Tareas para hoy <span>{{ pendiente_tareas|length }}</span></summary>
+    {% if porvencer == () and vencidos == () and vencehoy == () %}
+    <table style="width: 100%; margin: 0 auto; margin-bottom: 25px; {% if pendiente_tareas == () %}box-shadow: none; padding: 0;{% endif %}">
+    {% else %}
+    <table style="width: 100%; margin-bottom: 25px; {% if pendiente_tareas == () %}box-shadow: none; padding: 0;{% endif %}">
+    {% endif %}
+    {% if pendiente_tareas != () %}
+      <tr>
+        <td></td>
+        <th>Empresa</th>
+        <th>Cliente</th>
+        <th>Notas de llamada</th>
+        <th>Tarea</th>
+      </tr>
+    {% else %}
+    <tr>
+      <th style="color: #00ba00; font-size: 22px; background: none; text-align: center;"><img src="{{ url_for('static', filename='img/cheque.png') }}" width="20" height="20"> No tiene tareas para hoy • {{ nombre_dia_hoy }}</th>
+    </tr>
+    {% endif %}
+    {% for t in pendiente_tareas %}
+    
+    {% if t[13] == 'REGISTRO' %}
+    <tr>
+        <td style="margin: 0; padding: 0;">
+        <span class="icon-container"><i class="fa fa-headphones"></i>
+        <select style="width: 20px; font-family: 'Rubik', sans-serif; font-size: 16px; background: none; border: none; cursor: pointer" onchange="cambiarRegistro(this.value, '{{t[9]}}','agente', '{{t[2]}}', '{{t[3]}}', null, true)">
+          {% for agente in agentes %}
+          <option value="{{ agente[0] }}" {% if agente[0] == current_user.fullname %}selected{% endif %}>{{ agente[0] }}</option>
+          {% endfor %}
+        </select>
+        <span class="tooltip" id="tooltip-editar">Cambiar agente</span></span>
+        </td>
+        <td style="color: #000080; text-align: center;">
+          <span class="icon-container">
+          <select style=" font-family: 'Rubik', sans-serif; font-size: 16px; background: none; border: none; cursor: pointer; color: #000080;" onchange="cambiarRegistro(this.value, '{{t[9]}}', 'empresa', '{{t[2]}}', '{{t[3]}}', null, true)">
+                <option value="{{t[1]}}" selected>{{t[1]}}</option>
+            {% for empresa in empresas %}
+            {% if empresa[0] != t[1] %}
+                <option value="{{empresa[0]}}" style="color: black">{{empresa[0]}}</option>
+            {% endif %}
+            {% endfor %}
+          </select>
+          <span class="tooltip" id="tooltip-editar">Cambiar empresa</span></span>
+        </td>
+        <td>
+          <span class="icon-container"><i class="fa fa-user-circle" {% if t[3] %} onclick="cambiarRegistroPopUp('o', '{{t[9]}}', 'nombre', '{{t[2]}}', '{{t[3]}}', '{{t[2]}}', null, true);" style="cursor: pointer;"{% endif %}></i><span class="tooltip" id="tooltip-editar">Cambiar nombre</span></span> {{ t[2] }}
+
+          {% if t[3] %}
+                    <br><span class="icon-container"><i class="fa fa-phone" onclick="cambiarRegistroPopUp('o', '{{t[9]}}', 'telefono', '{{t[2]}}', '{{t[3]}}', '{{t[3]}}', null, true);" style="cursor: pointer;"></i><span class="tooltip" id="tooltip-editar">Editar teléfono</span></span> {{ t[3] }}
+          {% endif %}
+
+          {% if t[1] == 'TS NETWORK CAMARAS DE SEGURIDAD' or t[1] == 'TS NETWORK INTERNET' %}
+                    <br><span class="icon-container"><i class="fa fa-map-marker" onclick="cambiarRegistroPopUp('a', '{{t[9]}}', 'direccion', '{{t[2]}}', '{{t[3]}}', '{{t[7]}}', null, true);" style="cursor: pointer;"></i><span class="tooltip" id="tooltip-editar">Cambiar dirección</span></span> {{t[7]}}
+          {% else %}
+                    {% if t[7] %}
+                    <br><span class="icon-container"><i class="fa fa-map-marker" onclick="cambiarRegistroPopUp('a', '{{t[9]}}', 'direccion', '{{t[2]}}', '{{t[3]}}', '{{t[7]}}', null, true);" style="cursor: pointer;"></i><span class="tooltip" id="tooltip-editar">Cambiar dirección</span></span> {{t[7]}}
+                    {% endif %}
+          {% endif %}
+
+          {% if t[6] %}
+                <br><span class="icon-container"><i class="fa fa-envelope" onclick="cambiarRegistroPopUp('o', '{{t[9]}}', 'email', '{{t[2]}}', '{{t[3]}}', '{{t[6]}}', null, true);" style="cursor: pointer"></i><span class="tooltip" id="tooltip-editar">Cambiar email</span></span> {{t[6]}}
+          {% endif %}
+        </td>
+
+        <td>
+          <i class="fa fa-calendar-o"></i> Registro del {{t[0]}}
+          <br><span class="icon-container"><i class="fa fa-sticky-note" style="cursor:pointer;" onclick="cambiarRegistroPopUp('a', '{{t[9]}}', 'nota', '{{t[2]}}', '{{t[3]}}', '{{t[4]}}', null, true);"></i><span class="tooltip" id="tooltip-editar">Editar nota</span></span>{% if t[4] %} {{ t[4] }}{% else %} <i class="fa fa-window-close"></i> No tiene ninguna nota cargada.{% endif %}
+        </td>
+        <td style="color: #000080">
+          <span class="icon-container"><i class="fa fa-briefcase" style="cursor: pointer;" onclick="setearPopUp('{{t[9]}}', '{{t[2]}}', '{{t[4]}}', '{{t[8]}}', '{{dia_hoy}}', '{{t[10]}}', '{{t[3]}}', true)"></i><span class="tooltip" id="tooltip-editar">Cambiar fecha de tarea</span></span> {{t[5]}}{% if t[10] %} a las {{t[10]}}{% endif %}
+        </td>
+        <td>
+          {% if t[3] %}
+                    <span class="icon-container"><a href="{{ url_for('seguimiento', telefono=t[3], nombre=t[2]) }}" style="color: inherit"><i class="fa fa-vcard"></i></a><span class="tooltip" id="tooltip-editar">Seguimiento</span></span>
+          {% else %}
+                    <div class="icon-container"><i class="fa fa-volume-control-phone" onclick="cambiarRegistroPopUp('o', '{{t[9]}}', 'telefono sin registrar', '{{t[2]}}', null, '', null, true);" style="cursor: pointer"></i><div class="tooltip" id="tooltip-editar">Agregar teléfono</div></div>
+          {% endif %}
+          <span class="icon-container"><i class="fa fa-thumbs-down" style="cursor: pointer; color: red;" onclick="noInteresa('{{t[2]}}', '', '{{t[9]}}', '{{t[9]}}', '{{t[3]}}')"></i><span class="tooltip" id="tooltip-editar" style="background-color: #F44336;">No le interesó</span></span>
+        </td>
+      {% else %}
+      <tr>
+        <td style="margin: 0; padding: 0;">
+        <span class="icon-container"><i class="fa fa-headphones"></i>
+        <select style="width: 20px; font-family: 'Rubik', sans-serif; font-size: 16px; background: none; border: none; cursor: pointer" onchange="cambiarAgenteRecordatorio(this.value, '{{t[9]}}', 'agente')">
+          {% for agente in agentes %}
+          <option value="{{ agente[0] }}" {% if agente[0] == current_user.fullname %}selected{% endif %}>{{ agente[0] }}</option>
+          {% endfor %}
+        </select>
+        <span class="tooltip" id="tooltip-editar">Cambiar agente</span></span>
+        </td>
+      <td colspan="2">
+        <i class="fa fa-bell"></i> RECORDATORIO
+      </td>
+      <td>
+        <i class="fa fa-calendar-o"></i> Registro del {{t[0]}}
+          {% if t[5] %}
+          <br>
+          <i class="fa fa-tasks"></i> <span style="white-space: pre-line;">{{t[5]}}</span>
+          {% endif %}
+      </td>
+      <td style="color: #000080;">
+          <span class="icon-container"><i class="fa fa-refresh" style="cursor: pointer;" onclick="editarRecordatorio('{{t[9]}}','{{t[4]}}', `{{ t[5] | replace('\n', '\\n') | replace('\r', '\\r') }}`,'{{t[15]}}','{{t[12]}}', '{{t[14]}}')"></i><span class="tooltip" id="tooltip-editar">Reprogramar recordatorio</span></span> {{t[4]}}{% if t[10] %} a las {{t[10]}}{% endif %}
+          <br>
+          {% if t[12] == 'BAJA' %}
+          <i class="fa fa-angle-up"></i> BAJA IMPORTANCIA
+          {% elif t[12] == 'MEDIA' %}
+          <span style="color: rosybrown">
+          <i class="fa fa-angle-double-up"></i> MEDIA IMPORTANCIA
+          </span>
+          {% elif t[12] == 'ALTA' %}
+          <span style="color: orange;">
+          <i class="fa fa-exclamation-triangle"></i> ALTA IMPORTANCIA
+          </span>
+          {% elif t[12] == 'URGENTE' %}
+          <span style="color: red;">
+            <i class="fa fa-exclamation-circle"></i> URGENTE
+          </span>
+          {% endif %}
+      </td>
+      <td style="color: green;">
+        <span class="icon-container">
+          <i class="fa fa-check" style="cursor: pointer;" onclick="cambiarAgenteRecordatorio(null, '{{t[9]}}', 'realizado')"></i>
+        <span class="tooltip" id="tooltip-editar" style="background-color: green;">Marcar como REALIZADO</span></span>
+      </td>
+      {% endif %}
+    </tr>
+    {% endfor %}
+    </table>
+    </details>
+
+    <details class="task-disclosure reminders" open>
+    <summary><i class="fa fa-bell"></i> Recordatorios para hoy <span>{{ pendiente_recordatorios|length }}</span></summary>
+    <table style="width: 100%; margin-bottom: 25px; {% if pendiente_recordatorios == () %}box-shadow: none; padding: 0;{% endif %}">
+    {% if pendiente_recordatorios != () %}
+      <tr>
+        <td></td>
+        <th colspan="2">Tipo</th>
+        <th>Detalle</th>
+        <th>Recordatorio</th>
+      </tr>
+    {% else %}
+      <tr>
+        <th style="color: #00ba00; font-size: 22px; background: none; text-align: center;"><img src="{{ url_for('static', filename='img/cheque.png') }}" width="20" height="20"> No tiene recordatorios para hoy • {{ nombre_dia_hoy }}</th>
+      </tr>
+    {% endif %}
+    {% for t in pendiente_recordatorios %}
+      <tr>
+        <td style="margin: 0; padding: 0;">
+        <span class="icon-container"><i class="fa fa-headphones"></i>
+        <select style="width: 20px; font-family: 'Rubik', sans-serif; font-size: 16px; background: none; border: none; cursor: pointer" onchange="cambiarAgenteRecordatorio(this.value, '{{t[9]}}', 'agente')">
+          {% for agente in agentes %}
+          <option value="{{ agente[0] }}" {% if agente[0] == current_user.fullname %}selected{% endif %}>{{ agente[0] }}</option>
+          {% endfor %}
+        </select>
+        <span class="tooltip" id="tooltip-editar">Cambiar agente</span></span>
+        </td>
+      <td colspan="2">
+        <i class="fa fa-bell"></i> RECORDATORIO
+      </td>
+      <td>
+        <i class="fa fa-calendar-o"></i> Registro del {{t[0]}}
+          {% if t[5] %}
+          <br>
+          <i class="fa fa-tasks"></i> <span style="white-space: pre-line;">{{t[5]}}</span>
+          {% endif %}
+      </td>
+      <td style="color: #000080;">
+          <span class="icon-container"><i class="fa fa-refresh" style="cursor: pointer;" onclick="editarRecordatorio('{{t[9]}}','{{t[4]}}', `{{ t[5] | replace('\n', '\\n') | replace('\r', '\\r') }}`,'{{t[15]}}','{{t[12]}}', '{{t[14]}}')"></i><span class="tooltip" id="tooltip-editar">Reprogramar recordatorio</span></span> {{t[4]}}{% if t[10] %} a las {{t[10]}}{% endif %}
+        <div>
+          {% if t[12] == 'baja' %}
+            <span style="color: blue;">
+              <i class="fa fa-exclamation-triangle"></i> Prioridad baja
+            </span>
+          {% elif t[12] == 'media' %}
+            <span style="color: goldenrod;">
+              <i class="fa fa-exclamation-triangle"></i> Prioridad media
+            </span>
+          {% elif t[12] == 'alta' %}
+            <span style="color: red;">
+              <i class="fa fa-exclamation-triangle"></i> Prioridad alta
+            </span>
+          {% endif %}
+        </div>
+      </td>
+      <td style="color: green;">
+        <span class="icon-container">
+          <i class="fa fa-check" style="cursor: pointer;" onclick="cambiarAgenteRecordatorio(null, '{{t[9]}}', 'realizado')"></i>
+        <span class="tooltip" id="tooltip-editar" style="background-color: green;">Marcar como REALIZADO</span></span>
+      </td>
+    </tr>
+    {% endfor %}
+    </table>
+    </details>
+
+    {% if atrasados_tareas != () %}
+    <details class="task-disclosure pending" open>
+    <summary><i class="fa fa-clock-o"></i> Tareas atrasadas <span>{{ atrasados_tareas|length }}</span></summary>
+    {% if porvencer == () and vencidos == () and vencehoy == () %}
+    <table style="width: 100%; margin: 0 auto; margin-bottom: 25px; border: 3px solid transparent;" class="animated-border">
+    {% else %}
+    <table style="width: 100%; margin-bottom: 25px; border: 3px solid transparent;" class="animated-border">
+    {% endif %}
+      <tr>
+        <td></td>
+        <th>Empresa</th>
+        <th>Cliente</th>
+        <th>Notas de llamada</th>
+        <th>Tarea pendiente</th>
+      </tr>
+      {% for a in atrasados_tareas %}
+      {% if a[16] == 'REGISTRO' %}
+      <tr>
+        <td style="margin: 0; padding: 0;">
+          <span class="icon-container"><i class="fa fa-headphones"></i>
+            <select style="width: 20px; font-family: 'Rubik', sans-serif; font-size: 16px; background: none; border: none; cursor: pointer" onchange="cambiarRegistro(this.value, '{{a[9]}}','agente', '{{a[2]}}', '{{a[3]}}', null, true)">
+              {% for agente in agentes %}
+              <option value="{{ agente[0] }}" {% if agente[0] == current_user.fullname %}selected{% endif %}>{{ agente[0] }}</option>
+              {% endfor %}
+            </select>
+            <span class="tooltip" id="tooltip-editar">Cambiar agente</span></span>
+        </td>
+        <td style="color: #000080; text-align: center;">
+          <span class="icon-container">
+          <select style=" font-family: 'Rubik', sans-serif; font-size: 16px; background: none; border: none; cursor: pointer; color: #000080;" onchange="cambiarRegistro(this.value, '{{a[9]}}', 'empresa', '{{a[2]}}', '{{a[3]}}', null, true)">
+                <option value="{{a[1]}}" selected>{{a[1]}}</option>
+            {% for empresa in empresas %}
+            {% if empresa[0] != a[1] %}
+                <option value="{{empresa[0]}}" style="color: black">{{empresa[0]}}</option>
+            {% endif %}
+            {% endfor %}
+          </select>
+          <span class="tooltip" id="tooltip-editar">Cambiar empresa</span></span>
+        </td>
+        <td>
+          <span class="icon-container"><i class="fa fa-user-circle" {% if a[3] %} onclick="cambiarRegistroPopUp('o', '{{a[9]}}', 'nombre', '{{a[2]}}', '{{a[3]}}', '{{a[2]}}', null, true);" style="cursor: pointer;"{% endif %}></i><span class="tooltip" id="tooltip-editar">Cambiar nombre</span></span> {{a[2]}}
+
+          {% if a[3] %}
+                    <br><span class="icon-container"><i class="fa fa-phone" onclick="cambiarRegistroPopUp('o', '{{a[9]}}', 'telefono', '{{a[2]}}', '{{a[3]}}', '{{a[3]}}', null, true);" style="cursor: pointer;"></i><span class="tooltip" id="tooltip-editar">Editar teléfono</span></span> {{a[3]}}
+          {% endif %}
+
+          {% if a[1] == 'TS NETWORK CAMARAS DE SEGURIDAD' or a[1] == 'TS NETWORK INTERNET' %}
+                    <br><span class="icon-container"><i class="fa fa-map-marker" onclick="cambiarRegistroPopUp('a', '{{a[9]}}', 'direccion', '{{a[2]}}', '{{a[3]}}', '{{a[7]}}', null, true);" style="cursor: pointer;"></i><span class="tooltip" id="tooltip-editar">Cambiar dirección</span></span> {{a[7]}}
+          {% else %}
+                    {% if a[7] %}
+                    <br><span class="icon-container"><i class="fa fa-map-marker" onclick="cambiarRegistroPopUp('a', '{{a[9]}}', 'direccion', '{{a[2]}}', '{{a[3]}}', '{{a[7]}}', null, true);" style="cursor: pointer;"></i><span class="tooltip" id="tooltip-editar">Cambiar dirección</span></span> {{a[7]}}
+                    {% endif %}
+          {% endif %}
+
+          {% if a[6] %}
+                <br><span class="icon-container"><i class="fa fa-envelope" onclick="cambiarRegistroPopUp('o', '{{a[9]}}', 'email', '{{a[2]}}', '{{a[3]}}', '{{a[6]}}', null, true);" style="cursor: pointer"></i><span class="tooltip" id="tooltip-editar">Cambiar email</span></span> {{a[6]}}
+          {% endif %}
+        </td>
+
+        <td>
+          <i class="fa fa-calendar-o"></i> Registro del {{a[0]}}
+          <br><span class="icon-container"><i class="fa fa-sticky-note" style="cursor:pointer;" onclick="cambiarRegistroPopUp('a', '{{a[9]}}', 'nota', '{{a[2]}}', '{{a[3]}}', '{{a[4]}}', null, true);"></i><span class="tooltip" id="tooltip-editar">Editar nota</span></span>{% if a[4] %} {{ a[4] }}{% else %} <i class="fa fa-window-close"></i> No tiene ninguna nota cargada.{% endif %}
+        </td>
+
+        <td>
+          
+        {% if a[12] %}
+        Fecha de tarea: {{a[12]}}
+        <br>
+        {% endif %}
+        
+        <span class="icon-container"><i class="fa fa-briefcase" style="cursor: pointer; color: #000080" onclick="setearPopUp('{{a[9]}}', '{{a[2]}}', '{{a[4]}}', '{{a[8]}}', '{{a[14]}}', '{{a[10]}}', '{{a[3]}}', true)"></i><span class="tooltip" id="tooltip-editar">Cambiar fecha de tarea</span></span>
+        {% if a[5] %}
+        <span style="color: #000080">
+            {{a[5]}}
+              {% if a[10] %}
+                a las {{a[10]}}
+              {% endif %}
+        </span>
+        {% else %}
+        <span style="color: red;"><img src="{{ url_for('static', filename='img/exclamation.png') }}" width="15" height="15" style="vertical-align: middle;"> No tiene ninguna tarea asignada.</span>
+        {% endif %}
+
+        <div style="color: red;"><img src="{{ url_for('static', filename='img/exclamation.png') }}" width="15" height="15" style="vertical-align: middle;"> {% if a[13] %}Debió realizarse {% if a[13] == 1 %}ayer.{% else %}hace {{a[13]}} días.{% endif %}{% else %}No tiene asignada ninguna fecha de tarea{% endif %}</div>
+
+        </td>
+
+        <td>
+          {% if a[3] %}
+                    <span class="icon-container"><a href="{{ url_for('seguimiento', telefono=a[3], nombre=a[2]) }}" style="color: inherit"><i class="fa fa-vcard"></i></a><span class="tooltip" id="tooltip-editar">Seguimiento</span></span>
+          {% else %}
+                    <div class="icon-container"><i class="fa fa-volume-control-phone" onclick="cambiarRegistroPopUp('o', '{{a[9]}}', 'telefono sin registrar', '{{a[2]}}', null, '', null, true);" style="cursor: pointer"></i><div class="tooltip" id="tooltip-editar">Agregar teléfono</div></div>
+          {% endif %}
+          <span class="icon-container"><i class="fa fa-thumbs-down" style="cursor: pointer; color: red;" onclick="noInteresa('{{a[2]}}', '', '{{a[8]}}', '{{a[9]}}', '{{a[3]}}')"></i><span class="tooltip" id="tooltip-editar" style="background-color: #F44336;">No le interesó</span></span>
+        </td>
+        {% else %}
+      <tr>
+        <td style="margin: 0; padding: 0;">
+        <span class="icon-container"><i class="fa fa-headphones"></i>
+        <select style="width: 20px; font-family: 'Rubik', sans-serif; font-size: 16px; background: none; border: none; cursor: pointer" onchange="cambiarAgenteRecordatorio(this.value, '{{a[9]}}', 'agente')">
+          {% for agente in agentes %}
+          <option value="{{ agente[0] }}" {% if agente[0] == current_user.fullname %}selected{% endif %}>{{ agente[0] }}</option>
+          {% endfor %}
+        </select>
+        <span class="tooltip" id="tooltip-editar">Cambiar agente</span></span>
+        </td>
+      <td colspan="2">
+        <i class="fa fa-bell"></i> RECORDATORIO
+      </td>
+      <td>
+        <i class="fa fa-calendar-o"></i> Registro del {{a[0]}}
+          {% if a[5] %}
+          <br>
+          <i class="fa fa-tasks"></i> <span style="white-space: pre-line;">{{ a[5] }}</span>
+          {% endif %}
+      </td>
+      <td style="color: #000080">
+
+        {% if a[12] %}
+        <div style="color: black">
+        Fecha de tarea: {{a[12]}}
+        </div>
+        {% endif %}
+
+          <span class="icon-container"><i class="fa fa-refresh" style="cursor: pointer;" onclick="editarRecordatorio('{{a[9]}}','{{a[4]}}',`{{ a[5] | replace('\n', '\\n') | replace('\r', '\\r') }}`,'{{a[18]}}','{{a[15]}}','{{a[17]}}')"></i><span class="tooltip" id="tooltip-editar">Reprogramar recordatorio</span></span> {{a[4]}}{% if a[10] %} a las {{a[10]}}{% endif %}
+          <br>
+          {% if a[15] == 'BAJA' %}
+          <i class="fa fa-angle-up"></i> BAJA IMPORTANCIA
+          {% elif a[15] == 'MEDIA' %}
+          <span style="color: rosybrown">
+          <i class="fa fa-angle-double-up"></i> MEDIA IMPORTANCIA
+          </span>
+          {% elif a[15] == 'ALTA' %}
+          <span style="color: orange;">
+          <i class="fa fa-exclamation-triangle"></i> ALTA IMPORTANCIA
+          </span>
+          {% elif a[15] == 'URGENTE' %}
+          <span style="color: red;">
+            <i class="fa fa-exclamation-circle"></i> URGENTE
+          </span>
+          {% endif %}
+          <div style="color: red;"><img src="{{ url_for('static', filename='img/exclamation.png') }}" width="15" height="15" style="vertical-align: middle;"> {% if a[13] %}Debió realizarse {% if a[13] == 1 %}ayer.{% else %}hace {{a[13]}} días.{% endif %}{% else %}No tiene asignada ninguna fecha de tarea{% endif %}</div>
+      </td>
+      <td style="color: green;">
+        <span class="icon-container">
+          <i class="fa fa-check" style="cursor: pointer;" onclick="cambiarAgenteRecordatorio(null, '{{a[9]}}', 'realizado')"></i>
+        <span class="tooltip" id="tooltip-editar" style="background-color: green;">Marcar como REALIZADO</span></span>
+      </td>
+      {% endif %}
+      </tr>
+    {% endfor %}
+    </table>
+    </details>
+    {% endif %}
+
+    {% if atrasados_recordatorios != () %}
+    <details class="task-disclosure reminders pending" open>
+    <summary><i class="fa fa-bell"></i> Recordatorios atrasados <span>{{ atrasados_recordatorios|length }}</span></summary>
+    <table style="width: 100%; margin-bottom: 25px; border: 3px solid transparent;" class="animated-border">
+      <tr>
+        <td></td>
+        <th colspan="2">Tipo</th>
+        <th>Detalle</th>
+        <th>Recordatorio pendiente</th>
+      </tr>
+      {% for a in atrasados_recordatorios %}
+      <tr>
+        <td style="margin: 0; padding: 0;">
+        <span class="icon-container"><i class="fa fa-headphones"></i>
+        <select style="width: 20px; font-family: 'Rubik', sans-serif; font-size: 16px; background: none; border: none; cursor: pointer" onchange="cambiarAgenteRecordatorio(this.value, '{{a[9]}}', 'agente')">
+          {% for agente in agentes %}
+          <option value="{{ agente[0] }}" {% if agente[0] == current_user.fullname %}selected{% endif %}>{{ agente[0] }}</option>
+          {% endfor %}
+        </select>
+        <span class="tooltip" id="tooltip-editar">Cambiar agente</span></span>
+        </td>
+      <td colspan="2">
+        <i class="fa fa-bell"></i> RECORDATORIO
+      </td>
+      <td>
+        <i class="fa fa-calendar-o"></i> Registro del {{a[0]}}
+          {% if a[5] %}
+          <br>
+          <i class="fa fa-tasks"></i> <span style="white-space: pre-line;">{{ a[5] }}</span>
+          {% endif %}
+      </td>
+      <td style="color: #000080">
+
+          <span class="icon-container"><i class="fa fa-refresh" style="cursor: pointer;" onclick="editarRecordatorio('{{a[9]}}','{{a[4]}}',`{{ a[5] | replace('\n', '\\n') | replace('\r', '\\r') }}`,'{{a[18]}}','{{a[15]}}','{{a[17]}}')"></i><span class="tooltip" id="tooltip-editar">Reprogramar recordatorio</span></span> {{a[4]}}{% if a[10] %} a las {{a[10]}}{% endif %}
+          <br>
+          <div style="color: red;"><img src="{{ url_for('static', filename='img/exclamation.png') }}" width="15" height="15" style="vertical-align: middle;"> {% if a[13] %}Debió realizarse {% if a[13] == 1 %}ayer.{% else %}hace {{a[13]}} días.{% endif %}{% else %}No tiene asignada ninguna fecha de tarea{% endif %}</div>
+
+      </td>
+      <td style="color: green;">
+        <span class="icon-container">
+          <i class="fa fa-check" style="cursor: pointer;" onclick="cambiarAgenteRecordatorio(null, '{{a[9]}}', 'realizado')"></i>
+        <span class="tooltip" id="tooltip-editar" style="background-color: green;">Marcar como REALIZADO</span></span>
+      </td>
+      </tr>
+    {% endfor %}
+    </table>
+    </details>
+    {% endif %}
+    
+  </section>
+  <aside class="dashboard-side">
+    {% if vencehoy %}
+    <details class="payments-disclosure due-today">
+    <summary>Vencimientos de hoy <span>{{ vencehoy|length }}</span></summary>
+    <table style="width: 95%; margin: 0 auto; margin-bottom: 20px;">
+      <tr>
+        <th>Datos</th>
+        <th>Monto</th>
+        <th>Servicio</th>
+      </tr>
+      {% for hoy in vencehoy %}
+      <tr>
+        <td>
+            {% if hoy[0] %}
+            <span style="color: red"><i class="fa fa-thumb-tack"></i> {{hoy[0]}}</span>
+            {% endif %}
+            {% if hoy[2] %}
+            <br>
+            <span><span class="icon-container"><img src="{{ url_for('static', filename='img/house-flag-solid.svg') }}" width="15" height="15" style="margin: 0; padding: 0; cursor: pointer;" onclick="irAHojaInspeccion('{{hoy[8]}}' ,'{{hoy[9]}}')"><span class="tooltip" id="tooltip-editar">Ir a la hoja</span></span> {{hoy[2]}}</span>
+            {% endif %}
+            <br>
+            <span><i class="fa fa-user-circle"></i> {{hoy[3]}}</span>
+            {% if hoy[4] %}
+            <br>
+            <span><i class="fa fa-phone"></i> {{hoy[4]}}</span>
+            {% endif %}
+        </td>
+        <td style="font-size: 22px; text-align: center; color: #000080">
+          <span><span class="icon-container"><img src="{{ url_for('static', filename='img/money-management.png') }}" width="30" height="30" style="margin: 0; padding: 0; vertical-align: middle; cursor: pointer;" onclick="document.getElementById('{{hoy[0]}}{{hoy[8]}}').removeAttribute('hidden');"><span class="tooltip" id="tooltip-editar" style="background-color: #04AA6D;">Registrar pago</span></span><span> {{hoy[1]}}</span>
+          <div style="padding: 0; margin-top: 7px; margin-bottom: 7px;" id="{{hoy[0]}}{{hoy[8]}}" hidden>
+            <select id="registrar_pago_forma{{hoy[0]}}{{hoy[8]}}" style="font-family: 'Rubik', sans-serif; font-size: 16px;">
+              <option value="EFECTIVO">Efectivo</option>
+              <option value="PAYPAL">PayPal</option>
+              <option value="CASH APP">Cash App</option>
+              <option value="CHEQUE">Cheque</option>
+              <option value="ZELLE">Zelle</option>
+              <option value="DEPÓSITO BANCARIO">Depósito Bancario</option>
+            </select>
+            <br>
+            <input type="date" id="registrar_pago_fecha{{hoy[0]}}{{hoy[8]}}" style="font-family: 'Rubik', sans-serif; font-size: 14px; width: 100%; height: auto;" value="{{dia_hoy}}">
+            <br>
+            <button class="btn secondary" style="vertical-align: middle; padding: 7px; font-size: 14px;" type="button" onclick="registrarPago('hoja', '{{hoy[9]}}', '{{hoy[0]}}', '{{hoy[2]}}', '{{hoy[3]}}', '{{hoy[4]}}', '{{dia_hoy}}', document.getElementById('registrar_pago_fecha{{hoy[0]}}{{hoy[8]}}').value, document.getElementById('registrar_pago_forma{{hoy[0]}}{{hoy[8]}}').value, '{{hoy[1]}}', null)"><i class="fa fa-check"></i> Registrar pago</button>
+          </div>
+        </td>
+        <td>
+          <span><i class="fa fa-industry"></i> {{hoy[9]}}</span>
+          {% if hoy[5] %}
+          <br>
+          <span><i class="fa fa-briefcase"></i> {{hoy[5]}}</span>
+          {% endif %}
+          {% if hoy[6] %}
+          <br>
+          <span><i class="fa fa-plug"></i> {{hoy[6]}}</span>
+          {% endif %}
+          {% if hoy[7] %}
+          <br>
+          <span><i class="fa fa-sticky-note"></i> {{hoy[7]}}</span>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </table>
+    </details>
+    {% endif %}
+
+    {% if vencidos %}
+    <details class="payments-disclosure overdue">
+    <summary>Pagos vencidos <span>{{ vencidos|length }}</span></summary>
+    <table style="width: 95%; margin: 0 auto; margin-bottom: 20px;">
+      <tr>
+        <th>Datos</th>
+        <th>Vencimiento</th>
+        <th>Monto</th>
+        <th>Servicio</th>
+      </tr>
+      {% for venc in vencidos %}
+      <tr>
+        <td>
+          {% if venc[0] %}
+          <span style="color: red"><i class="fa fa-thumb-tack"></i> {{venc[0]}}</span>
+          {% endif %}
+          {% if venc[3] %}
+          <br>
+          <span><span class="icon-container"><img src="{{ url_for('static', filename='img/house-flag-solid.svg') }}" width="15" height="15" style="margin: 0; padding: 0; cursor: pointer;" onclick="irAHojaInspeccion('{{venc[10]}}' ,'{{venc[11]}}')"><span class="tooltip" id="tooltip-editar">Ir a la hoja</span></span> {{venc[3]}}</span>
+          {% endif %}
+          <br>
+          <span><i class="fa fa-user-circle"></i> {{venc[4]}}</span>
+          {% if venc[5] %}
+          <br>
+          <span><i class="fa fa-phone"></i> {{venc[5]}}</span>
+          {% endif %}
+      </td>
+      <td>
+        <span style="color: red"><i class="fa fa-calendar-times-o"></i> {{venc[12]}}</span>
+        <br>
+        <span>{% if venc[9] == 1 %}Ayer{% else %}Hace {{venc[9]}} días{% endif %}</span>
+      </td>
+      <td style="font-size: 22px; text-align: center; color: #000080">
+        <span><span class="icon-container"><img src="{{ url_for('static', filename='img/money-management.png') }}" width="30" height="30" style="margin: 0; padding: 0; vertical-align: middle; cursor: pointer;" onclick="document.getElementById('{{venc[10]}}{{venc[0]}}').removeAttribute('hidden');"><span class="tooltip" id="tooltip-editar" style="background-color: #04AA6D;">Registrar pago</span></span><span> {{venc[2]}}</span>
+        <div style="padding: 0; margin-top: 7px; margin-bottom: 7px;" id="{{venc[10]}}{{venc[0]}}" hidden>
+          <select id="registrar_pago_forma_vencido{{venc[0]}}{{venc[10]}}" style="font-family: 'Rubik', sans-serif; font-size: 16px;">
+            <option value="EFECTIVO">Efectivo</option>
+            <option value="PAYPAL">PayPal</option>
+            <option value="CASH APP">Cash App</option>
+            <option value="CHEQUE">Cheque</option>
+            <option value="ZELLE">Zelle</option>
+            <option value="DEPÓSITO BANCARIO">Depósito Bancario</option>
+          </select>
+          <br>
+          <input type="date" id="registrar_pago_fecha_vencido{{venc[0]}}{{venc[10]}}" style="font-family: 'Rubik', sans-serif; font-size: 14px; width: 100%; height: auto;" value="{{dia_hoy}}">
+          <br>
+          <button class="btn secondary" style="vertical-align: middle; padding: 7px; font-size: 14px;" type="button" onclick="registrarPago('hoja', '{{venc[11]}}', '{{venc[0]}}', '{{venc[3]}}', '{{venc[4]}}', '{{venc[5]}}', '{{venc[1]}}', document.getElementById('registrar_pago_fecha_vencido{{venc[0]}}{{venc[10]}}').value, document.getElementById('registrar_pago_forma_vencido{{venc[0]}}{{venc[10]}}').value, '{{venc[2]}}', null)"><i class="fa fa-check"></i> Registrar pago</button>
+        </div>
+      </td>
+      <td>
+        <span><i class="fa fa-industry"></i> {{venc[11]}}</span>
+        {% if venc[6] %}
+        <br>
+        <span><i class="fa fa-briefcase"></i> {{venc[6]}}</span>
+        {% endif %}
+        {% if venc[7] %}
+        <br>
+        <span><i class="fa fa-plug"></i> {{venc[7]}}</span>
+        {% endif %}
+        {% if venc[8] %}
+        <br>
+        <span><i class="fa fa-sticky-note"></i> {{venc[8]}}</span>
+        {% endif %}
+      </td>
+      </tr>
+      {% endfor %}
+    </table>
+    </details>
+    {% endif %}
+
+    {% if porvencer %}
+    <details class="payments-disclosure upcoming">
+    <summary>Próximos vencimientos <span>{{ porvencer|length }}</span></summary>
+    <table style="width: 95%; margin: 0 auto; margin-bottom: 20px;">
+      <tr>
+        <th>Datos</th>
+        <th>Vencimiento</th>
+        <th>Monto</th>
+        <th>Servicio</th>
+      </tr>
+      {% for prox in porvencer %}
+      <tr>
+        <td>
+          {% if prox[0] %}
+          <span style="color: red"><i class="fa fa-thumb-tack"></i> {{prox[0]}}</span>
+          {% endif %}
+          {% if prox[3] %}
+          <br>
+          <span><span class="icon-container"><img src="{{ url_for('static', filename='img/house-flag-solid.svg') }}" width="15" height="15" style="margin: 0; padding: 0; cursor: pointer;" onclick="irAHojaInspeccion('{{ prox[10] }}', '')"><span class="tooltip" id="tooltip-editar">Ir a la hoja</span></span> {{prox[10]}}</span>
+          {% endif %}
+          <br>
+          <span><i class="fa fa-user-circle"></i> {{prox[4]}}</span>
+          {% if prox[5] %}
+          <br>
+          <span><i class="fa fa-phone"></i> {{prox[5]}}</span>
+          {% endif %}
+        </td>
+        <td>
+          <span style="color: red"><i class="fa fa-calendar-times-o"></i> {{prox[12]}}</span>
+          <br>
+          <span>{% if prox[9] == 1 %}Mañana{% else %}En {{prox[9]}} días{% endif %}</span>
+        </td>
+        <td style="font-size: 22px; text-align: center; color: #000080">
+          <span><span class="icon-container"><img src="{{ url_for('static', filename='img/money-management.png') }}" width="30" height="30" style="margin: 0; padding: 0; vertical-align: middle; cursor: pointer;" onclick="document.getElementById('{{prox[0]}}{{prox[10]}}').removeAttribute('hidden');"><span class="tooltip" id="tooltip-editar" style="background-color: #04AA6D;">Registrar pago</span></span><span> {{prox[2]}}</span>
+          <div style="padding: 0; margin-top: 7px; margin-bottom: 7px;" id="{{prox[0]}}{{prox[10]}}" hidden>
+            <select id="registrar_pago_forma_prox{{prox[0]}}{{prox[10]}}" style="font-family: 'Rubik', sans-serif; font-size: 16px;">
+              <option value="EFECTIVO">Efectivo</option>
+              <option value="PAYPAL">PayPal</option>
+              <option value="CASH APP">Cash App</option>
+              <option value="CHEQUE">Cheque</option>
+              <option value="ZELLE">Zelle</option>
+              <option value="DEPÓSITO BANCARIO">Depósito Bancario</option>
+            </select>
+            <br>
+            <input type="date" id="registrar_pago_fecha_prox{{prox[0]}}{{prox[10]}}" style="font-family: 'Rubik', sans-serif; font-size: 14px; width: 100%; height: auto;" value="{{dia_hoy}}">
+            <br>
+            <button class="btn secondary" style="vertical-align: middle; padding: 7px; font-size: 14px;" type="button" onclick="registrarPago('hoja', '{{prox[11]}}', '{{prox[0]}}', '{{prox[3]}}', '{{prox[4]}}', '{{prox[5]}}', '{{prox[1]}}', document.getElementById('registrar_pago_fecha_prox{{prox[0]}}{{prox[10]}}').value, document.getElementById('registrar_pago_forma_prox{{prox[0]}}{{prox[10]}}').value, '{{prox[2]}}', null)"><i class="fa fa-check"></i> Registrar pago</button>
+          </div>
+        </td>
+        <td>
+          <span><i class="fa fa-industry"></i> {{prox[11]}}</span>
+          {% if prox[6] %}
+          <br>
+          <span><i class="fa fa-briefcase"></i> {{prox[6]}}</span>
+          {% endif %}
+          {% if prox[7] %}
+          <br>
+          <span><i class="fa fa-plug"></i> {{prox[7]}}</span>
+          {% endif %}
+          {% if prox[8] %}
+          <br>
+          <span><i class="fa fa-sticky-note"></i> {{prox[8]}}</span>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </table>
+    </details>
+    {% endif %}
+  </aside>
+  </div>
+  <form method="POST" name="formulario_actualizacion" id="formulario_actualizacion">
+    <input type="hidden" name="menuempresa" id="menuempresa">
+    <input type="hidden" id="eliminar" name="eliminar">
+    <input type="hidden" name="redireccion" value="dashboard">
+  </form>
+
+  <div id="popupBackdrop" class="popup-backdrop" hidden></div>
+  <div id="popupModal" class="popup-modal" role="dialog" aria-modal="true" aria-labelledby="companyMenuTitle">
+    <div class="company-menu-header">
+      <h3 id="companyMenuTitle">Nueva empresa</h3>
+      <button class="popup-close" type="button" aria-label="Cerrar">&times;</button>
+    </div>
+    <div class="company-menu-body">
+      <p>Nombre de la empresa:</p>
+      <div style="display: flex; gap: 10px;">
+      <input type="text" id="inputData" style="text-transform: uppercase; color:#04AA6D; width: 100%;" autocomplete="off">
+      <button id="submitBtn" class="btn success" type="button">Crear</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+{% endblock %}
+
+{% block js %}
+<script>
+  function confirmarEliminarEmpresa(empresa){
+    const confirmacion = confirm('¿Estás seguro de eliminar esta empresa? Los registros, los pagos y las hojas de "'+empresa+'" no se eliminarán.')
+    if (confirmacion){
+      modificarEmpresa('eliminar', empresa)
+    }
+  }
+  function modificarEmpresa(accion, empresa, visible){
+    let datonuevo;
+    if (accion == 'editar'){
+      datonuevo = prompt('Nuevo nombre:', empresa);
+    } else if (accion == 'visible'){
+      datonuevo = visible;
+    }
+  var formData = {
+    'accion': accion,
+    'empresa': empresa,
+    'datonuevo': datonuevo
+  };
+
+  $.ajax({
+      type: 'POST',
+      url: '/empresas/modificar',
+      data: formData,
+      dataType: 'json',
+      encode: true
+  })
+  .done(function(data){
+      if(data.status === 'success'){
+          location.reload();
+      }else{
+          alert('Error al modificar registro.')
+      }
+  })
+
+  .fail(function(error) {
+    alert("Error en la solicitud.");
+    console.error('Error: ', error);
+  });
+}
+
+ function irAHojaInspeccion(fecha,empresa) {
+
+    sessionStorage.setItem("fecha",fecha);
+    sessionStorage.setItem("empresa", empresa);
+    window.location.href = "/inspeccion";
+  }
+
+  let editandoEmpresas = false;
+
+  function mostrarEditarEmpresas(){
+    editandoEmpresas = !editandoEmpresas;
+
+    const spans = document.querySelectorAll('.span-empresa');
+    const empresasOcultas = document.querySelectorAll('.btn-empresa-hidden');
+    const botonEditar = document.getElementById('toggleEditCompaniesBtn');
+
+    spans.forEach(span => {
+      span.hidden = !editandoEmpresas;
+    });
+
+    empresasOcultas.forEach(button => {
+      button.hidden = !editandoEmpresas;
+    });
+
+    if (botonEditar) {
+      botonEditar.classList.toggle('is-active', editandoEmpresas);
+      botonEditar.innerHTML = editandoEmpresas
+        ? '<i class="fa fa-times"></i> Salir de edición'
+        : '<i class="fa fa-pencil"></i> Editar empresas';
+    }
+  }
+
+  const popupModal = document.getElementById("popupModal");
+  const popupBackdrop = document.getElementById("popupBackdrop");
+  const openPopupBtn = document.getElementById("openPopupBtn");
+  const closeBtn = document.getElementsByClassName("popup-close")[0];
+  const submitBtn = document.getElementById("submitBtn");
+  const inputData = document.getElementById("inputData");
+
+  function abrirMenuEmpresa() {
+    popupBackdrop.hidden = false;
+    popupModal.style.display = "block";
+    requestAnimationFrame(() => {
+      popupBackdrop.classList.add("show");
+      popupModal.classList.add("show");
+    });
+    inputData.focus();
+  }
+
+  function cerrarMenuEmpresa() {
+    popupBackdrop.classList.remove("show");
+    popupModal.classList.remove("show");
+    setTimeout(function() {
+      popupBackdrop.hidden = true;
+      popupModal.style.display = "none";
+      inputData.value = "";
+    }, 180);
+  }
+
+  openPopupBtn.onclick = abrirMenuEmpresa;
+  closeBtn.onclick = cerrarMenuEmpresa;
+  popupBackdrop.onclick = cerrarMenuEmpresa;
+
+  submitBtn.onclick = function() {
+    const empresa = inputData.value.trim();
+    if (!empresa) {
+      inputData.focus();
+      return;
+    }
+    nuevoRegistro('/empresas/nueva', empresa);
+  }
+
+  inputData.addEventListener('keydown', function(event) {
+    if (event.key === 'Enter') {
+      event.preventDefault();
+      submitBtn.click();
+    }
+  });
+
+  document.addEventListener('keydown', function(event) {
+    if (event.key === 'Escape' && popupModal.classList.contains('show')) {
+      cerrarMenuEmpresa();
+    }
+  });
+</script>
+{% endblock %}
+
+

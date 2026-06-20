@@ -1,0 +1,12 @@
+/contratos
+node_modules/
+dist/
+build/
+__pycache__/
+*.pyc
+.env
+.env.local
+venv/
+.venv/
+instance/
+.DS_Store

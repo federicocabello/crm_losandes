@@ -1,0 +1,17 @@
+{% extends 'index.html' %}
+
+{% block titulo %}
+Administración Los Andes | Gestión de usuario
+{% endblock %}
+
+{# CSS extra dentro del <head> del layout #}
+{% block css %}
+  {% set css = vite_asset('css') %}
+    <link rel="stylesheet" href="{{ css }}">
+
+{% endblock %}
+
+{% block body %}
+  <div id="root"></div>
+  <script type="module" src="{{ vite_asset('js') }}"></script>
+{% endblock %}

@@ -1,0 +1,211 @@
+{% block body %}
+<style>
+  html,
+  body {
+    height: 100%;
+    margin: 0;
+  }
+
+  .contenedor-firma {
+    font-family: Arial, sans-serif;
+    height: 100vh;
+    padding: 10px;
+    box-sizing: border-box;
+    display: flex;
+    justify-content: center;
+    overflow: hidden;
+  }
+
+  .firma-container {
+    width: 100%;
+    max-width: 1200px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    height: 100%;
+    min-height: 0;
+  }
+
+  .firmas-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    flex: 1;
+    min-height: 0;
+  }
+
+  .firma-block {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  .firma-block h3 {
+    margin: 0 0 4px 0;
+    font-size: 1rem;
+    flex-shrink: 0;
+  }
+
+  .firma-block p {
+    margin: 0 0 6px 0;
+    font-size: 0.9rem;
+    flex-shrink: 0;
+  }
+
+  .firma-block canvas {
+    flex: 1;
+    width: 100%;
+    border: 1px solid #000;
+    border-radius: 4px;
+    background: #fff;
+    min-height: 0;
+  }
+
+  .firma-container button {
+    padding: 10px;
+    cursor: pointer;
+    border-radius: 4px;
+    border: none;
+    background: #1f7ae0;
+    color: #fff;
+    font-weight: 600;
+    font-size: 0.95rem;
+  }
+
+  .firma-container button:hover {
+    filter: brightness(0.95);
+  }
+
+  .btn-borrar {
+    margin-top: 6px;
+    background: #aaa;
+  }
+
+  .btn-borrar:hover {
+    filter: brightness(0.9);
+  }
+
+  .btn-guardar {
+    margin-top: 4px;
+    flex-shrink: 0;
+  }
+
+  .firma-leyenda {
+    font-size: 0.8rem;
+    color: #666;
+    margin-top: 4px;
+    flex-shrink: 0;
+  }
+
+  .titulo {
+    text-align: center;
+    font-weight: bold;
+  }
+</style>
+
+<div class="contenedor-firma">
+  <div class="firma-container">
+    <div class="firmas-grid">
+      <div class="firma-block">
+        <h3 class="titulo">Firma del técnico responsable</h3>
+        <p>Firma del técnico dentro del recuadro:</p>
+        <canvas id="signature-tech"></canvas>
+        <button type="button" id="clear-tech" class="btn-borrar">
+          Borrar firma técnico
+        </button>
+      </div>
+
+      <div class="firma-block">
+        <h3 class="titulo">Firma del cliente</h3>
+        <p>Firma del cliente dentro del recuadro:</p>
+        <canvas id="signature-client"></canvas>
+        <button type="button" id="clear-client" class="btn-borrar">
+          Borrar firma cliente
+        </button>
+      </div>
+    </div>
+
+    <button type="button" id="save-btn" class="btn-guardar">
+      Guardar Firmas
+    </button>
+
+    <form
+      id="signature-form"
+      method="POST"
+      action="{{ url_for('guardar_firma_hoja') }}">
+      <input type="hidden" name="file" value="{{ pdf_file }}" />
+      <input type="hidden" name="idfecha" value="{{ idfecha }}" />
+      <input type="hidden" name="signature_tecnico" id="signature-tech-input" />
+      <input
+        type="hidden"
+        name="signature_cliente"
+        id="signature-client-input" />
+    </form>
+  </div>
+</div>
+{% endblock %} {% block js %}
+<script src="https://cdn.jsdelivr.net/npm/signature_pad@4.1.7/dist/signature_pad.umd.min.js"></script>
+<script>
+  const canvasTech = document.getElementById("signature-tech");
+  const canvasClient = document.getElementById("signature-client");
+
+  function resizeCanvas(canvas, pad) {
+    const rect = canvas.getBoundingClientRect();
+    const ratio = window.devicePixelRatio || 1;
+
+    const data = pad.toData(); // guarda trazos
+
+    canvas.width = rect.width * ratio;
+    canvas.height = rect.height * ratio;
+
+    const ctx = canvas.getContext("2d");
+    ctx.scale(ratio, ratio);
+
+    pad.clear();
+    if (data && data.length) {
+      pad.fromData(data); // restaura trazos
+    }
+  }
+
+  const padTech = new SignaturePad(canvasTech);
+  const padClient = new SignaturePad(canvasClient);
+
+  window.addEventListener("load", () => {
+    resizeCanvas(canvasTech, padTech);
+    resizeCanvas(canvasClient, padClient);
+  });
+
+  window.addEventListener("resize", () => {
+    resizeCanvas(canvasTech, padTech);
+    resizeCanvas(canvasClient, padClient);
+  });
+
+  document.getElementById("clear-tech").addEventListener("click", () => {
+    padTech.clear();
+  });
+
+  document.getElementById("clear-client").addEventListener("click", () => {
+    padClient.clear();
+  });
+
+  document.getElementById("save-btn").addEventListener("click", () => {
+    if (padTech.isEmpty()) {
+      alert("Por favor, que el técnico firme antes de guardar.");
+      return;
+    }
+    if (padClient.isEmpty()) {
+      alert("Por favor, que el cliente firme antes de guardar.");
+      return;
+    }
+
+    const dataUrlTech = padTech.toDataURL("image/png");
+    const dataUrlClient = padClient.toDataURL("image/png");
+
+    document.getElementById("signature-tech-input").value = dataUrlTech;
+    document.getElementById("signature-client-input").value = dataUrlClient;
+
+    document.getElementById("signature-form").submit();
+  });
+</script>
+{% endblock %}

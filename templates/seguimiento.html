@@ -1,0 +1,854 @@
+﻿{% extends 'index.html' %}
+
+{% block titulo %}
+Administraci&oacute;n Los Andes | Seguimiento {{ registros[0][1] }}
+{% endblock %}
+
+{% block css %}
+<style>
+.seguimiento-page {
+        width: 100%;
+        padding: 22px 24px 34px;
+        color: #1f2937;
+    }
+
+    .seguimiento-hero {
+        display: grid;
+        grid-template-columns: minmax(260px, 1fr) minmax(340px, 0.95fr);
+        gap: 18px;
+        align-items: stretch;
+        margin-bottom: 18px;
+    }
+
+    .seguimiento-title,
+    .seguimiento-task-summary,
+    .seguimiento-card,
+    .seguimiento-alert {
+        background: #ffffff;
+        border: 1px solid #dce3ee;
+        border-radius: 14px;
+        box-shadow: 0 10px 28px rgba(15, 23, 42, 0.07);
+    }
+
+    .seguimiento-title {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        min-height: 118px;
+        padding: 22px;
+        border-left: 6px solid #315d8f;
+    }
+
+    .seguimiento-avatar {
+        display: grid;
+        place-items: center;
+        flex: 0 0 54px;
+        width: 54px;
+        height: 54px;
+        border-radius: 16px;
+        color: #ffffff;
+        background: linear-gradient(135deg, #315d8f, #1c7c72);
+        font-size: 29px;
+    }
+
+    .seguimiento-title h1 {
+        margin: 0;
+        font-size: clamp(25px, 2.2vw, 38px);
+        line-height: 1.08;
+        color: #132238;
+        letter-spacing: 0;
+    }
+
+    .seguimiento-title p,
+    .seguimiento-card-subtitle,
+    .seguimiento-muted {
+        margin: 5px 0 0;
+        color: #64748b;
+        font-size: 14px;
+    }
+
+    .seguimiento-task-summary {
+        position: relative;
+        display: grid;
+        grid-template-columns: auto 1fr auto;
+        gap: 14px;
+        align-items: center;
+        padding: 20px;
+        overflow: hidden;
+    }
+
+    .seguimiento-task-summary::before {
+        content: "";
+        position: absolute;
+        inset: 0 auto 0 0;
+        width: 6px;
+        background: var(--task-color, #315d8f);
+    }
+
+    .task-color-dot {
+        width: 44px;
+        height: 44px;
+        border-radius: 14px;
+        background: var(--task-color, #315d8f);
+        box-shadow: 0 10px 18px color-mix(in srgb, var(--task-color, #315d8f) 30%, transparent);
+    }
+
+    .seguimiento-eyebrow {
+        display: block;
+        margin-bottom: 4px;
+        color: #64748b;
+        font-size: 12px;
+        font-weight: 800;
+        letter-spacing: .08em;
+        text-transform: uppercase;
+    }
+
+    .seguimiento-task-name {
+        display: block;
+        color: #132238;
+        font-size: 20px;
+        font-weight: 800;
+    }
+
+    .seguimiento-task-meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px 12px;
+        margin-top: 9px;
+        color: #475569;
+        font-size: 14px;
+    }
+
+    .seguimiento-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        width: fit-content;
+        min-height: 32px;
+        padding: 6px 11px;
+        border: 1px solid #dbe4ef;
+        border-radius: 999px;
+        color: #334155;
+        background: #f8fafc;
+        font-size: 13px;
+        font-weight: 700;
+        line-height: 1.2;
+    }
+
+    .seguimiento-grid {
+        display: grid;
+        grid-template-columns: minmax(270px, 0.85fr) minmax(300px, 1fr) minmax(320px, 1.05fr);
+        gap: 18px;
+        align-items: start;
+    }
+
+    .seguimiento-column {
+        display: grid;
+        gap: 18px;
+    }
+
+    .seguimiento-card {
+        padding: 18px;
+    }
+
+    .seguimiento-card-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 14px;
+        padding-bottom: 11px;
+        border-bottom: 1px solid #e6edf5;
+    }
+
+    .seguimiento-card-title {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        margin: 0;
+        color: #132238;
+        font-size: 17px;
+        font-weight: 800;
+    }
+
+    .seguimiento-card-title i {
+        color: #315d8f;
+    }
+
+    .seguimiento-info-list {
+        display: grid;
+        gap: 11px;
+    }
+
+    .seguimiento-info-row {
+        display: grid;
+        grid-template-columns: 30px 1fr auto;
+        gap: 10px;
+        align-items: start;
+        min-height: 42px;
+        padding: 10px;
+        border: 1px solid #e6edf5;
+        border-radius: 12px;
+        background: #fbfdff;
+    }
+
+    .seguimiento-info-icon {
+        display: grid;
+        place-items: center;
+        width: 30px;
+        height: 30px;
+        border-radius: 10px;
+        color: #315d8f;
+        background: #eaf1fb;
+    }
+
+    .seguimiento-label {
+        display: block;
+        margin-bottom: 2px;
+        color: #64748b;
+        font-size: 12px;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: .04em;
+    }
+
+    .seguimiento-value {
+        color: #1f2937;
+        font-size: 15px;
+        line-height: 1.35;
+        word-break: break-word;
+    }
+
+    .seguimiento-select {
+        width: 100%;
+        min-height: 38px;
+        padding: 8px 34px 8px 10px;
+        border: 1px solid #cfd9e6;
+        border-radius: 10px;
+        color: #1f2937;
+        background: #ffffff;
+        font-family: 'Rubik', sans-serif;
+        font-size: 14px;
+        cursor: pointer;
+    }
+
+    .seguimiento-icon-btn,
+    .seguimiento-primary-action,
+    .seguimiento-secondary-action,
+    .seguimiento-close-action {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        border: 0;
+        border-radius: 10px;
+        font-family: 'Rubik', sans-serif;
+        font-weight: 800;
+        cursor: pointer;
+        transition: transform .18s ease, box-shadow .18s ease, background .18s ease;
+    }
+
+    .seguimiento-icon-btn {
+        width: 34px;
+        height: 34px;
+        flex: 0 0 34px;
+        color: #315d8f;
+        background: #eaf1fb;
+    }
+
+    .seguimiento-icon-btn:hover,
+    .seguimiento-primary-action:hover,
+    .seguimiento-secondary-action:hover,
+    .seguimiento-close-action:hover {
+        transform: translateY(-1px);
+    }
+
+    .seguimiento-primary-action {
+        min-height: 40px;
+        padding: 10px 14px;
+        color: #ffffff;
+        background: #315d8f;
+        box-shadow: 0 9px 18px rgba(49, 93, 143, 0.22);
+        white-space: nowrap;
+    }
+
+    .seguimiento-secondary-action {
+        min-height: 38px;
+        padding: 9px 13px;
+        color: #18324f;
+        background: #eaf1fb;
+    }
+
+    .seguimiento-close-action {
+        width: 32px;
+        height: 32px;
+        color: #ffffff;
+        background: #b91c1c;
+    }
+
+    .seguimiento-empty-action {
+        width: 100%;
+        min-height: 42px;
+        padding: 9px 12px;
+        border: 1px dashed #b8c8da;
+        border-radius: 12px;
+        color: #315d8f;
+        background: #f7fbff;
+        font-family: 'Rubik', sans-serif;
+        font-size: 14px;
+        font-weight: 800;
+        cursor: pointer;
+    }
+
+    .seguimiento-alert {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 18px;
+        padding: 14px 16px;
+        border-color: #fecaca;
+        background: #fff7f7;
+        color: #991b1b;
+    }
+
+    .seguimiento-alert i {
+        font-size: 19px;
+    }
+
+    .seguimiento-note-box,
+    .seguimiento-quote-box {
+        padding: 12px;
+        border: 1px solid #e6edf5;
+        border-radius: 12px;
+        background: #fbfdff;
+        color: #1f2937;
+        line-height: 1.45;
+        white-space: pre-wrap;
+        word-break: break-word;
+    }
+
+    .seguimiento-quote-total {
+        margin-top: 10px;
+        color: #0f766e;
+        font-size: 20px;
+        font-weight: 900;
+    }
+
+    .seguimiento-form-area {
+        display: grid;
+        gap: 10px;
+        margin-top: 12px;
+    }
+
+    .seguimiento-form-area textarea,
+    .seguimiento-form-area input {
+        width: 100%;
+        border: 1px solid #cfd9e6;
+        border-radius: 11px;
+        padding: 10px 11px;
+        font-family: 'Rubik', sans-serif;
+        font-size: 14px;
+        background: #ffffff;
+    }
+
+    .seguimiento-form-area textarea {
+        min-height: 130px;
+        resize: vertical;
+        text-transform: uppercase;
+    }
+
+    .document-list {
+        display: grid;
+        gap: 10px;
+        margin-top: 14px;
+    }
+
+    .document-item {
+        display: grid;
+        gap: 4px;
+        padding: 11px 12px;
+        border: 1px solid #dce6f0;
+        border-radius: 12px;
+        background: #ffffff;
+    }
+
+    .document-item a {
+        color: #315d8f;
+        font-weight: 800;
+        text-decoration: none;
+        word-break: break-word;
+    }
+
+    .document-item a:hover {
+        text-decoration: underline;
+    }
+
+    .question-item {
+        padding: 12px;
+        border: 1px solid #dce6f0;
+        border-radius: 12px;
+        background: #fbfdff;
+    }
+
+    .question-item+.question-item {
+        margin-top: 10px;
+    }
+
+    .question-text {
+        color: #315d8f;
+        font-weight: 800;
+        margin-bottom: 5px;
+    }
+
+    .seguimiento-history {
+        margin-top: 18px;
+        overflow: hidden;
+    }
+
+    .history-table-wrap {
+        width: 100%;
+        overflow-x: auto;
+    }
+
+    .history-table {
+        width: 100%;
+        min-width: 760px;
+        border-collapse: separate;
+        border-spacing: 0 8px;
+    }
+
+    .history-table th {
+        padding: 11px 13px;
+        color: #ffffff;
+        background: #315d8f;
+        text-align: left;
+        font-size: 13px;
+        letter-spacing: .03em;
+        text-transform: uppercase;
+    }
+
+    .history-table th:first-child {
+        border-radius: 12px 0 0 12px;
+    }
+
+    .history-table th:last-child {
+        border-radius: 0 12px 12px 0;
+    }
+
+    .history-table td {
+        padding: 13px;
+        border-top: 1px solid #e1e9f2;
+        border-bottom: 1px solid #e1e9f2;
+        background: #ffffff;
+        vertical-align: top;
+    }
+
+    .history-table td:first-child {
+        border-left: 1px solid #e1e9f2;
+        border-radius: 12px 0 0 12px;
+        width: 22%;
+    }
+
+    .history-table td:last-child {
+        border-right: 1px solid #e1e9f2;
+        border-radius: 0 12px 12px 0;
+        width: 24%;
+        color: #475569;
+    }
+
+    .movement-main {
+        display: flex;
+        gap: 8px;
+        align-items: flex-start;
+        color: #1f2937;
+        font-weight: 700;
+    }
+
+    .movement-new-data {
+        margin-top: 7px;
+        padding-left: 24px;
+        color: #315d8f;
+        font-size: 14px;
+    }
+
+    @media (max-width: 1180px) {
+
+        .seguimiento-hero,
+        .seguimiento-grid {
+            grid-template-columns: 1fr 1fr;
+        }
+
+        .seguimiento-column:last-child {
+            grid-column: 1 / -1;
+            grid-template-columns: repeat(2, minmax(260px, 1fr));
+        }
+    }
+
+    @media (max-width: 760px) {
+        .seguimiento-page {
+            padding: 14px 12px 24px;
+        }
+
+        .seguimiento-hero,
+        .seguimiento-grid,
+        .seguimiento-column:last-child {
+            grid-template-columns: 1fr;
+        }
+
+        .seguimiento-task-summary {
+            grid-template-columns: auto 1fr;
+        }
+
+        .seguimiento-task-summary .seguimiento-primary-action {
+            grid-column: 1 / -1;
+            width: 100%;
+        }
+
+        .seguimiento-info-row {
+            grid-template-columns: 30px 1fr;
+        }
+
+        .seguimiento-info-row .seguimiento-icon-btn {
+            grid-column: 2;
+            width: 100%;
+        }
+
+        .history-table,
+        .history-table thead,
+        .history-table tbody,
+        .history-table th,
+        .history-table td,
+        .history-table tr {
+            display: block;
+            min-width: 0;
+            width: 100%;
+        }
+
+        .history-table thead {
+            display: none;
+        }
+
+        .history-table tr {
+            margin-bottom: 10px;
+            border: 1px solid #e1e9f2;
+            border-radius: 12px;
+            background: #ffffff;
+            overflow: hidden;
+        }
+
+        .history-table td,
+        .history-table td:first-child,
+        .history-table td:last-child {
+            border: 0;
+            border-bottom: 1px solid #edf2f7;
+            border-radius: 0;
+            width: 100%;
+        }
+
+        .history-table td:last-child {
+            border-bottom: 0;
+        }
+
+        .history-table td::before {
+            content: attr(data-label);
+            display: block;
+            margin-bottom: 5px;
+            color: #64748b;
+            font-size: 11px;
+            font-weight: 900;
+            letter-spacing: .04em;
+            text-transform: uppercase;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block body %}
+<div id="main-content" class="seguimiento-page">
+    <section class="seguimiento-hero">
+        <div class="seguimiento-title">
+            <span class="seguimiento-avatar"><i class="fa fa-user-circle"></i></span>
+            <div>
+                <h1>{{ registros[0][1] }}</h1>
+                <p>Panel de seguimiento del cliente</p>
+            </div>
+        </div>
+
+        <div class="seguimiento-task-summary" style="--task-color: #{{ registros[0][15] }};">
+            <span class="task-color-dot"></span>
+            <div>
+                <span class="seguimiento-eyebrow">Tarea actual</span>
+                <span class="seguimiento-task-name">{% if registros[0][8] != '' %}{{ registros[0][8] }}{% else %}Sin
+                    tarea asignada{% endif %}</span>
+                <div class="seguimiento-task-meta">
+                    {% if registros[0][8] != '' and registros[0][8] != 'NO LE INTERESA' %}
+                    {% if registros[0][9] %}
+                    <span class="seguimiento-pill"><i class="fa fa-calendar-o"></i>{{ registros[0][16] }}</span>
+                    {% if registros[0][10] %}
+                    <span class="seguimiento-pill"><i class="fa fa-clock-o"></i>{{ registros[0][10] }}</span>
+                    {% endif %}
+                    {% else %}
+                    <span class="seguimiento-pill"><i class="fa fa-exclamation-circle"></i>Sin fecha cargada</span>
+                    {% endif %}
+                    {% endif %}
+                </div>
+            </div>
+            <button type="button" class="seguimiento-primary-action"
+                onclick="setearPopUp('{{registros[0][7]}}', '{{registros[0][1]}}', '{{registros[0][4]}}', '{{registros[0][11]}}', '{{registros[0][9]}}', '{{registros[0][10]}}', '{{registros[0][2]}}', true)">
+                <i class="fa fa-briefcase"></i> Editar tarea
+            </button>
+        </div>
+    </section>
+
+    {% if registros[0][8] == 'NO LE INTERESA' %}
+    <section class="seguimiento-alert">
+        <i class="fa fa-ban"></i>
+        <div>
+            {% if registros[0][12] %}
+            <strong>Raz&oacute;n:</strong> {{ registros[0][12] }}
+            {% else %}
+            <strong>Sin raz&oacute;n cargada.</strong>
+            {% endif %}
+        </div>
+        <button type="button" class="seguimiento-icon-btn" title="Cambiar raz&oacute;n"
+            onclick="cambiarRegistroPopUp('a', '{{registros[0][7]}}', 'razon de desinteres', '{{registros[0][1]}}', '{{registros[0][2]}}', '{{registros[0][12]}}', null, true);">
+            <i class="fa fa-pencil"></i>
+        </button>
+    </section>
+    {% endif %}
+
+    <section class="seguimiento-grid">
+        <div class="seguimiento-column">
+            <article class="seguimiento-card">
+                <div class="seguimiento-card-header">
+                    <h2 class="seguimiento-card-title"><i class="fa fa-building"></i> Asignaci&oacute;n</h2>
+                </div>
+                <div class="seguimiento-info-list">
+                    <div class="seguimiento-info-row">
+                        <span class="seguimiento-info-icon"><i class="fa fa-industry"></i></span>
+                        <div>
+                            <span class="seguimiento-label">Empresa</span>
+                            <select class="seguimiento-select"
+                                onchange="cambiarRegistro(this.value, '{{registros[0][7]}}', 'empresa', '{{registros[0][1]}}', '{{registros[0][2]}}', null, true)">
+                                <option value="{{registros[0][0]}}">{{registros[0][0]}}</option>
+                                {% for empresa in empresas %}
+                                {% if empresa[0] != registros[0][0] %}
+                                <option value="{{empresa[0]}}">{{empresa[0]}}</option>
+                                {% endif %}
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+                    <div class="seguimiento-info-row">
+                        <span class="seguimiento-info-icon"><i class="fa fa-headphones"></i></span>
+                        <div>
+                            <span class="seguimiento-label">Agente</span>
+                            <select class="seguimiento-select"
+                                onchange="cambiarRegistro(this.value, '{{registros[0][7]}}', 'agente', '{{registros[0][1]}}', '{{registros[0][2]}}', null, true)">
+                                <option value="{{registros[0][13]}}">{{registros[0][13]}}</option>
+                                {% for agente in agentes %}
+                                {% if agente[0] != registros[0][13] %}
+                                <option value="{{agente[0]}}">{{agente[0]}}</option>
+                                {% endif %}
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </article>
+
+            <article class="seguimiento-card">
+                <div class="seguimiento-card-header">
+                    <h2 class="seguimiento-card-title"><i class="fa fa-id-card-o"></i> Contacto</h2>
+                </div>
+                <div class="seguimiento-info-list">
+                    <div class="seguimiento-info-row">
+                        <span class="seguimiento-info-icon"><i class="fa fa-phone"></i></span>
+                        <div>
+                            <span class="seguimiento-label">Tel&eacute;fono</span>
+                            <span class="seguimiento-value">{{ registros[0][2] }}</span>
+                        </div>
+                        <button type="button" class="seguimiento-icon-btn" title="Cambiar tel&eacute;fono"
+                            onclick="cambiarRegistroPopUp('o', '{{registros[0][7]}}', 'telefono', '{{registros[0][1]}}', '{{registros[0][2]}}', '{{registros[0][2]}}', null, true)"><i
+                                class="fa fa-pencil"></i></button>
+                    </div>
+
+                    <div class="seguimiento-info-row">
+                        <span class="seguimiento-info-icon"><i class="fa fa-map-marker"></i></span>
+                        <div>
+                            <span class="seguimiento-label">Direcci&oacute;n</span>
+                            {% if registros[0][14] %}
+                            <span class="seguimiento-value">{{ registros[0][14] }}</span>
+                            {% else %}
+                            <span class="seguimiento-muted">Sin direcci&oacute;n cargada</span>
+                            {% endif %}
+                        </div>
+                        <button type="button" class="seguimiento-icon-btn" title="Cambiar direcci&oacute;n"
+                            onclick="cambiarRegistroPopUp('a', '{{registros[0][7]}}', 'direccion', '{{registros[0][1]}}', '{{registros[0][2]}}', '{% if registros[0][14] %}{{registros[0][14]}}{% endif %}', null, true)"><i
+                                class="fa fa-pencil"></i></button>
+                    </div>
+
+                    <div class="seguimiento-info-row">
+                        <span class="seguimiento-info-icon"><i class="fa fa-envelope"></i></span>
+                        <div>
+                            <span class="seguimiento-label">Email</span>
+                            {% if registros[0][3] %}
+                            <span class="seguimiento-value">{{ registros[0][3] }}</span>
+                            {% else %}
+                            <span class="seguimiento-muted">Sin email cargado</span>
+                            {% endif %}
+                        </div>
+                        <button type="button" class="seguimiento-icon-btn" title="Cambiar email"
+                            onclick="cambiarRegistroPopUp('o', '{{registros[0][7]}}', 'email', '{{registros[0][1]}}', '{{registros[0][2]}}', '{% if registros[0][3] %}{{registros[0][3]}}{% endif %}', null, true)"><i
+                                class="fa fa-pencil"></i></button>
+                    </div>
+                </div>
+            </article>
+        </div>
+
+        <div class="seguimiento-column">
+            <article class="seguimiento-card">
+                <div class="seguimiento-card-header">
+                    <h2 class="seguimiento-card-title"><i class="fa fa-sticky-note"></i> Nota de llamada</h2>
+                    <button type="button" class="seguimiento-icon-btn" title="Editar nota"
+                        onclick="cambiarRegistroPopUp('a', '{{registros[0][7]}}', 'nota', '{{registros[0][1]}}', '{{registros[0][2]}}', '{% if registros[0][4] %}{{registros[0][4]}}{% endif %}', null, true);"><i
+                            class="fa fa-pencil"></i></button>
+                </div>
+                {% if registros[0][4] %}
+                <div class="seguimiento-note-box">{{ registros[0][4] }}</div>
+                {% else %}
+                <button type="button" class="seguimiento-empty-action"
+                    onclick="cambiarRegistroPopUp('a', '{{registros[0][7]}}', 'nota', '{{registros[0][1]}}', '{{registros[0][2]}}', '', null, true)">
+                    <i class="fa fa-plus"></i> Agregar una nota
+                </button>
+                {% endif %}
+            </article>
+
+            {% if preguntas %}
+            <article class="seguimiento-card">
+                <div class="seguimiento-card-header">
+                    <h2 class="seguimiento-card-title"><i class="fa fa-question-circle"></i> Preguntas</h2>
+                </div>
+                {% for q in preguntas %}
+                <div class="question-item">
+                    <div class="question-text"><i class="fa fa-question-circle-o"></i> {{ q[0] }}</div>
+                    <div><i class="fa fa-comment-o"></i> {{ q[1] }}</div>
+                </div>
+                {% endfor %}
+            </article>
+            {% endif %}
+        </div>
+
+        <div class="seguimiento-column">
+            <article class="seguimiento-card">
+                <div class="seguimiento-card-header">
+                    <div>
+                        <h2 class="seguimiento-card-title"><i class="fa fa-usd"></i> Cotizaci&oacute;n</h2>
+                        <p class="seguimiento-card-subtitle">Archivos y datos comerciales del cliente</p>
+                    </div>
+                </div>
+
+                <div id="cotizacion_real">
+                    {% if registros[0][6] %}
+                    <div class="seguimiento-quote-box">
+                        <button type="button" class="seguimiento-icon-btn" title="Editar cotizaci&oacute;n"
+                            onclick="document.getElementById('pre_cotizacion').value = '{{registros[0][5]}}'; document.getElementById('cotizaciontotal').value = '{{registros[0][6]}}'; document.getElementById('menu_cotizacion').removeAttribute('hidden'); document.getElementById('cotizacion_real').setAttribute('hidden', 'hidden'); document.getElementById('pre_cotizacion').focus();">
+                            <i class="fa fa-pencil"></i>
+                        </button>
+                        <div class="seguimiento-label">Cotizaci&oacute;n cargada</div>
+                        <div>{{ registros[0][5] }}</div>
+                        <div class="seguimiento-quote-total">${{ registros[0][6] }}</div>
+                    </div>
+                    {% else %}
+                    <button type="button" class="seguimiento-empty-action"
+                        onclick="document.getElementById('menu_cotizacion').removeAttribute('hidden'); document.getElementById('pre_cotizacion').focus(); document.getElementById('cotizacion_real').setAttribute('hidden', 'hidden');">
+                        <i class="fa fa-plus"></i> Agregar cotizaci&oacute;n
+                    </button>
+                    {% endif %}
+
+                    <form id="uploadForm" action="/upload" method="post" enctype="multipart/form-data">
+                        <input type="hidden" name="telefono" value="{{ registros[0][2] }}">
+                        <input type="hidden" name="nombre" value="{{ registros[0][1] }}">
+                        <input type="hidden" name="idfecha" value="{{ registros[0][7] }}">
+                        <input type="file" id="fileInput" name="file" style="display: none;"
+                            onchange="document.getElementById('uploadForm').submit();" multiple>
+                        <button type="button" class="seguimiento-secondary-action"
+                            style="margin-top: 12px; width: 100%;"
+                            onclick="document.getElementById('fileInput').click();">
+                            <i class="fa fa-upload"></i> Subir cotizaci&oacute;n
+                        </button>
+                    </form>
+                </div>
+
+                <div id="menu_cotizacion" hidden>
+                    <div style="display: flex; justify-content: flex-end; margin-bottom: 8px;">
+                        <button type="button" class="seguimiento-close-action"
+                            onclick="document.getElementById('menu_cotizacion').setAttribute('hidden', 'hidden'); document.getElementById('cotizacion_real').removeAttribute('hidden');">x</button>
+                    </div>
+                    <div class="seguimiento-form-area">
+                        <label>
+                            <span class="seguimiento-label">Cotizaci&oacute;n</span>
+                            <textarea id="pre_cotizacion"></textarea>
+                        </label>
+                        <label>
+                            <span class="seguimiento-label">Precio</span>
+                            <input type="number" id="cotizaciontotal">
+                        </label>
+                        <button type="button" class="seguimiento-primary-action"
+                            onclick="alert('La funcionalidad de este objeto no est&aacute; definida.')">Guardar
+                            cotizaci&oacute;n</button>
+                    </div>
+                </div>
+
+                {% if documentos %}
+                <div class="document-list">
+                    <span class="seguimiento-label">Cotizaciones subidas</span>
+                    {% for d in documentos %}
+                    <div class="document-item">
+                        <a href="{{ url_for('get_document', document_id=d[0]) }}" target="_blank"><i
+                                class="fa fa-file-text-o"></i> {{ d[1] }}</a>
+                        <span class="seguimiento-muted">Subido el {{ d[2] }}</span>
+                        <strong>{{ d[3] }}</strong>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+            </article>
+        </div>
+    </section>
+
+    <section class="seguimiento-card seguimiento-history">
+        <div class="seguimiento-card-header">
+            <div>
+                <h2 class="seguimiento-card-title"><i class="fa fa-eye"></i> Movimientos</h2>
+                <p class="seguimiento-card-subtitle">Historial de cambios y seguimiento de {{ registros[0][1] }}</p>
+            </div>
+        </div>
+        <div class="history-table-wrap">
+            <table class="history-table">
+                <thead>
+                    <tr>
+                        <th>Agente</th>
+                        <th>Movimiento</th>
+                        <th>Fecha del cambio</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for i in movimientos %}
+                    <tr>
+                        <td data-label="Agente"><i class="fa fa-headphones"></i> {{ i[2] }}</td>
+                        <td data-label="Movimiento">
+                            <div class="movement-main"><i class="fa fa-level-up"></i> <span>{{ i[0] }}</span></div>
+                            {% if i[5] %}
+                            <div class="movement-new-data"><strong>Dato nuevo:</strong> {{ i[5] }}</div>
+                            {% endif %}
+                        </td>
+                        <td data-label="Fecha"><i class="fa fa-calendar-o"></i> {{ i[1] }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+</div>
+{% endblock %}
