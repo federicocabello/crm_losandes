@@ -1,4 +1,4 @@
-﻿{% extends 'index.html' %}
+{% extends 'index.html' %}
 
 {% block titulo %}
 Administracion Los Andes | Movimientos
@@ -343,7 +343,7 @@ Administracion Los Andes | Movimientos
     <div class="movimientos-field">
       <label for="filtro_mov">Buscar movimiento</label>
       <div class="movimientos-search-row">
-        <input type="text" placeholder="Buscar por movimiento, cliente o dato nuevo..." id="filtro_mov" value="{{ search or '' }}">
+        <input type="text" placeholder="Buscar por movimiento, cliente, telefono o dato nuevo..." id="filtro_mov" value="{{ search or '' }}">
         <button type="button" onclick="aplicarFiltro()" class="movimientos-search-btn"><i class="fa fa-search"></i> Buscar</button>
       </div>
     </div>
@@ -376,7 +376,11 @@ Administracion Los Andes | Movimientos
             <span class="movimientos-detail"><i class="fa fa-user-circle"></i> {{i[3]}}</span>
             {% endif %}
             {% if i[4] %}
-            <div class="movimientos-new-data"><strong>Dato nuevo:</strong> {{i[4]}}</div>
+            <br>
+            <span class="movimientos-detail"><i class="fa fa-phone"></i> {{i[4]}}</span>
+            {% endif %}
+            {% if i[5] %}
+            <div class="movimientos-new-data"><strong>Dato nuevo:</strong> {{i[5]}}</div>
             {% endif %}
           </td>
           <td data-label="Fecha"><span class="movimientos-date">{{ i[1] }}</span></td>

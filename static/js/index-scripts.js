@@ -190,6 +190,11 @@ function cambiarRegistro(
   redireccion,
   omitir,
 ) {
+  if (accion === "razon de desinteres" && !String(datonuevo || "").trim()) {
+    alert("Tenés que seleccionar un motivo de no interés antes de continuar.");
+    return;
+  }
+
   const pantallaCarga = document.getElementById("pantallaCarga");
   pantallaCarga.classList.add("active");
   setTimeout(() => {

@@ -563,272 +563,238 @@ export default function Registros() {
             agentes={allRows.agentes_purgados ?? allRows.agentes ?? []}
             tareas={allRows.tareas ?? []}
             onFilteredRows={handleFilteredRows}
-          /><table
-            className="leading-5 m-auto"
-            style={{ borderCollapse: "collapse", width: "100%" }}>
-            <thead>
-              <tr>
-                <th
-                  className="bg-blue-500"
-                  style={{
-                    border: "1px solid #000000ff",
-                    padding: 8,
-                    textAlign: "left",
-                    color: "white",
-                  }}>
-                  Empresa
-                </th>
-                <th
-                  className="bg-blue-500"
-                  style={{
-                    border: "1px solid #000000ff",
-                    padding: 8,
-                    textAlign: "left",
-                    color: "white",
-                  }}>
-                  Agente
-                </th>
-                <th
-                  className="bg-blue-500"
-                  style={{
-                    border: "1px solid #000000ff",
-                    padding: 8,
-                    textAlign: "left",
-                    color: "white",
-                  }}>
-                  Cliente
-                </th>
-                <th
-                  className="bg-blue-500"
-                  style={{
-                    border: "1px solid #000000ff",
-                    padding: 8,
-                    textAlign: "left",
-                    color: "white",
-                  }}>
-                  Notas de llamada
-                </th>
-                <th
-                  className="bg-blue-500"
-                  style={{
-                    border: "1px solid #000000ff",
-                    padding: 8,
-                    textAlign: "left",
-                    color: "white",
-                  }}>
-                  Tarea
-                </th>
-              </tr>
-              {!rows[0] && (
-                <tr>
-                  <th>Sin columnas</th>
-                </tr>
-              )}
-            </thead>
+          />
+
+          <div className="overflow-x-auto">
+          <table
+            className="m-auto min-w-[1180px] table-fixed leading-5"
+            style={{ borderCollapse: "separate", borderSpacing: "0 5px", width: "100%" }}>
+            <colgroup>
+              <col style={{ width: "12%" }} />
+              <col style={{ width: "11%" }} />
+              <col style={{ width: "16%" }} />
+              <col style={{ width: "43%" }} />
+              <col style={{ width: "18%" }} />
+            </colgroup>
             <tbody>
               {rows.map((row, i) => (
                 <tr
                   key={rowKey(row, i)}
                   style={{ backgroundColor: `#${row[COLS.colorHex]}` }}
-                  className=" border hover:border">
-                  <td className="border p-1">
-                    <FontAwesomeIcon icon={faIndustry} />
-                    <select
-                      name="empresa"
-                      value={norm(row[COLS.empresa])}
-                      onChange={(e) => {
-                        const nuevaEmpresa = e.target.value;
-                        cambiarRegistro({
-                          datonuevo: nuevaEmpresa,
-                          nota: row[5],
-                          idfecha: row[COLS.fechaISO],
-                          accion: "empresa",
-                          nombre: row[COLS.cliente],
-                          telefono: row[3],
-                          redireccion: row[13],
-                        });
-                      }}>
-                      {allRows.empresas?.map((e: string, j: number) => (
-                        <option key={j} value={norm(e)}>
-                          {e}
-                        </option>
-                      ))}
-                    </select>
-                  </td>
-
-                  <td className="border p-1">
-                    <FontAwesomeIcon icon={faHeadphones} />
-                    <select
-                      name="agente"
-                      value={norm(row[COLS.agente])}
-                      onChange={(e) => {
-                        const nuevoAgente = e.target.value;
-                        cambiarRegistro({
-                          datonuevo: nuevoAgente,
-                          nota: row[5],
-                          idfecha: row[COLS.fechaISO],
-                          accion: "agente",
-                          nombre: row[COLS.cliente],
-                          telefono: row[3],
-                          redireccion: row[13],
-                        });
-                      }}>
-                      {(allRows.agentes ?? allRows.agentes_purgados ?? []).map(
-                        (a: string, j: number) => (
-                          <option key={j} value={norm(a)}>
-                            {a}
+                  className="align-top transition hover:brightness-[0.98]">
+                  <td className="rounded-l-xl border-y border-l border-slate-200 p-2 align-top">
+                    <div className="flex items-center gap-2">
+                      <span className="inline-flex h-9 w-9 flex-none items-center justify-center rounded-lg bg-teal-50 text-teal-700">
+                        <FontAwesomeIcon icon={faIndustry} />
+                      </span>
+                      <select
+                        className="h-9 min-w-0 flex-1 cursor-pointer rounded-lg border border-slate-300 bg-white/90 px-2 text-sm font-bold text-slate-800 outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-100"
+                        name="empresa"
+                        value={norm(row[COLS.empresa])}
+                        onChange={(e) => {
+                          const nuevaEmpresa = e.target.value;
+                          cambiarRegistro({
+                            datonuevo: nuevaEmpresa,
+                            nota: row[5],
+                            idfecha: row[COLS.fechaISO],
+                            accion: "empresa",
+                            nombre: row[COLS.cliente],
+                            telefono: row[3],
+                            redireccion: row[13],
+                          });
+                        }}>
+                        {allRows.empresas?.map((e: string, j: number) => (
+                          <option key={j} value={norm(e)}>
+                            {e}
                           </option>
-                        ),
-                      )}
-                    </select>
+                        ))}
+                      </select>
+                    </div>
                   </td>
 
-                  <td className="flex justify-between items-center gap-2 p-1">
-                    <div>
-                      <p>
-                        <FontAwesomeIcon
-                          icon={faCircleUser}
-                          className="cursor-pointer"
-                          onClick={() => {
-                            setAccion("nombre");
-                            setNombre(row[COLS.cliente]);
-                            setNota(row[5]);
-                            setRedireccion(row[13]);
-                            setIdFecha(row[COLS.fechaISO]);
-                            setTelefono(row[3]);
-                            cambiarCliente(row[COLS.cliente]);
-                          }}
-                        />
-                        {row?.[COLS.cliente]}
-                      </p>
-                      <p>
-                        <FontAwesomeIcon
-                          icon={faPhone}
-                          className="cursor-pointer"
-                          onClick={() => {
-                            setAccion("telefono");
-                            setNombre(row[COLS.cliente]);
-                            setNota(row[5]);
-                            setRedireccion(row[13]);
-                            setIdFecha(row[COLS.fechaISO]);
-                            setTelefono(row[3]);
-                            cambiarCliente(row[3]);
-                          }}
-                        />
-                        {row?.[3]}
-                      </p>
-                      {row[13] !== "" && (
-                        <p>
-                          <FontAwesomeIcon
-                            className="cursor-pointer"
-                            icon={faLocationDot}
+                  <td className="border-y border-slate-200 p-2 align-top">
+                    <div className="flex items-center gap-2">
+                      <span className="inline-flex h-9 w-9 flex-none items-center justify-center rounded-lg bg-blue-50 text-blue-700">
+                        <FontAwesomeIcon icon={faHeadphones} />
+                      </span>
+                      <select
+                        className="h-9 min-w-0 flex-1 cursor-pointer rounded-lg border border-slate-300 bg-white/90 px-2 text-sm font-bold text-slate-800 outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-100"
+                        name="agente"
+                        value={norm(row[COLS.agente])}
+                        onChange={(e) => {
+                          const nuevoAgente = e.target.value;
+                          cambiarRegistro({
+                            datonuevo: nuevoAgente,
+                            nota: row[5],
+                            idfecha: row[COLS.fechaISO],
+                            accion: "agente",
+                            nombre: row[COLS.cliente],
+                            telefono: row[3],
+                            redireccion: row[13],
+                          });
+                        }}>
+                        {(allRows.agentes ?? allRows.agentes_purgados ?? []).map(
+                          (a: string, j: number) => (
+                            <option key={j} value={norm(a)}>
+                              {a}
+                            </option>
+                          ),
+                        )}
+                      </select>
+                    </div>
+                  </td>
+                  <td className="border-y border-slate-200 p-2 align-top">
+                    <div className="flex justify-between gap-2">
+                      <div className="min-w-0 space-y-1 text-sm font-bold text-slate-900">
+                        <p className="flex items-start gap-2 break-words">
+                          <button
+                            type="button"
+                            className="mt-0.5 inline-flex h-7 w-7 flex-none cursor-pointer items-center justify-center rounded-lg bg-slate-100 text-slate-700 transition hover:bg-slate-200"
                             onClick={() => {
-                              setAccion("direccion");
-                              setNota(row[5]);
+                              setAccion("nombre");
                               setNombre(row[COLS.cliente]);
+                              setNota(row[5]);
                               setRedireccion(row[13]);
                               setIdFecha(row[COLS.fechaISO]);
                               setTelefono(row[3]);
-                              cambiarCliente(row[13]);
-                            }}
-                          />
-                          {row?.[13]}
+                              cambiarCliente(row[COLS.cliente]);
+                            }}>
+                            <FontAwesomeIcon icon={faCircleUser} />
+                          </button>
+                          <span className="min-w-0 rounded-lg bg-white/85 px-2 py-1 shadow-sm">{row?.[COLS.cliente]}</span>
                         </p>
-                      )}
-                    </div>
-                    <div className="flex flex-col gap-2">
-                      {row[3] !== "" ? (
-                        <p
-                          className="cursor-pointer"
-                          onClick={() =>
-                            BotonSeguimiento({
-                              nombre: row[COLS.cliente],
-                              telefono: row[3],
-                            })
-                          }>
-                          <FontAwesomeIcon icon={faAddressCard} />
-                        </p>
-                      ) : (
-                        <p
-                          className="cursor-pointer"
-                          onClick={() => {
-                            setAccion("telefono sin registrar");
-                            setNombre(row[COLS.cliente]);
-                            setRedireccion("");
-                            setIdFecha(row[COLS.fechaISO]);
-                            setTelefono("");
-                            cambiarCliente("");
-                          }}>
-                          <FontAwesomeIcon icon={faPhoneVolume} />
-                        </p>
-                      )}
 
-                      {(row[9] === "YA INSTALÓ" ||
-                        row[9] === "INSPECCIÓN PROGRAMADA" ||
-                        row[9] === "INSPECCIÓN REALIZADA" ||
-                        row[9] === "INSTALACIÓN PROGRAMADA" ||
-                        row[9] === "SERVICIO FINALIZADO") && (
-                        <>
-                          <p
-                            className="cursor-pointer"
+                        <p className="flex items-start gap-2 break-words">
+                          <button
+                            type="button"
+                            className="mt-0.5 inline-flex h-7 w-7 flex-none cursor-pointer items-center justify-center rounded-lg bg-slate-100 text-slate-700 transition hover:bg-slate-200"
+                            onClick={() => {
+                              setAccion("telefono");
+                              setNombre(row[COLS.cliente]);
+                              setNota(row[5]);
+                              setRedireccion(row[13]);
+                              setIdFecha(row[COLS.fechaISO]);
+                              setTelefono(row[3]);
+                              cambiarCliente(row[3]);
+                            }}>
+                            <FontAwesomeIcon icon={faPhone} />
+                          </button>
+                          <span className="min-w-0 rounded-lg bg-white/85 px-2 py-1 shadow-sm">{row?.[3]}</span>
+                        </p>
+
+                        {row[13] !== "" && (
+                          <p className="flex items-start gap-2 break-words text-xs text-slate-600">
+                            <button
+                              type="button"
+                              className="mt-0.5 inline-flex h-7 w-7 flex-none cursor-pointer items-center justify-center rounded-lg bg-slate-100 text-slate-700 transition hover:bg-slate-200"
+                              onClick={() => {
+                                setAccion("direccion");
+                                setNota(row[5]);
+                                setNombre(row[COLS.cliente]);
+                                setRedireccion(row[13]);
+                                setIdFecha(row[COLS.fechaISO]);
+                                setTelefono(row[3]);
+                                cambiarCliente(row[13]);
+                              }}>
+                              <FontAwesomeIcon icon={faLocationDot} />
+                            </button>
+                            <span className="min-w-0 rounded-lg bg-white/85 px-2 py-1 shadow-sm">{row?.[13]}</span>
+                          </p>
+                        )}
+                      </div>
+
+                      <div className="flex flex-none flex-col gap-1.5">
+                        {row[3] !== "" ? (
+                          <button
+                            type="button"
+                            className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg bg-teal-50 text-teal-700 transition hover:bg-teal-100"
                             onClick={() =>
-                              irAHojaInspeccion({
-                                fecha: row[COLS.fechaISO],
-                                empresa: row[COLS.empresa],
+                              BotonSeguimiento({
+                                nombre: row[COLS.cliente],
+                                telefono: row[3],
                               })
                             }>
-                            <FontAwesomeIcon icon={faCalendar} />
-                          </p>
-                          {row[15] == "1" &&
-                            allRows.pdfs?.map((hoja: any) => {
-                              // solo tiene hoja,actualizar
-                              return (
-                                row[COLS.fechaISO] === hoja[1] && (
-                                  <div key={hoja[0]}>
-                                    <FontAwesomeIcon
-                                      icon={faFilePdf}
-                                      style={{ cursor: "pointer" }}
-                                      onClick={() => {
-                                        const url = `/static/hojas/HOJA_${hoja[0]}_${hoja[2]}_${hoja[3]}.pdf`;
-                                        abrirModalPDF(row[COLS.fechaISO], url);
-                                      }}
-                                    />
-                                    <a id={`etiqueta${row[COLS.fechaISO]}`} />
-                                  </div>
-                                )
-                              );
-                            })}
+                            <FontAwesomeIcon icon={faAddressCard} />
+                          </button>
+                        ) : (
+                          <button
+                            type="button"
+                            className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg bg-amber-50 text-amber-700 transition hover:bg-amber-100"
+                            onClick={() => {
+                              setAccion("telefono sin registrar");
+                              setNombre(row[COLS.cliente]);
+                              setRedireccion("");
+                              setIdFecha(row[COLS.fechaISO]);
+                              setTelefono("");
+                              cambiarCliente("");
+                            }}>
+                            <FontAwesomeIcon icon={faPhoneVolume} />
+                          </button>
+                        )}
 
-                          {row[15] == "1" &&
-                            allRows.pdfs?.map(
-                              (hoja: any) =>
-                                row[COLS.fechaISO] === hoja[1] &&
-                                hoja[4] == "0" && ( //si no tiene firma puede firmarla
-                                  <div className="icon-container" key={hoja[0]}>
-                                    <FontAwesomeIcon
-                                      icon={faFileSignature}
-                                      style={{ cursor: "pointer" }}
+                        {(row[9] === "YA INSTALÓ" ||
+                          row[9] === "INSPECCIÓN PROGRAMADA" ||
+                          row[9] === "INSPECCIÓN REALIZADA" ||
+                          row[9] === "INSTALACIÓN PROGRAMADA" ||
+                          row[9] === "SERVICIO FINALIZADO") && (
+                          <>
+                            <button
+                              type="button"
+                              className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg bg-blue-50 text-blue-700 transition hover:bg-blue-100"
+                              onClick={() =>
+                                irAHojaInspeccion({
+                                  fecha: row[COLS.fechaISO],
+                                  empresa: row[COLS.empresa],
+                                })
+                              }>
+                              <FontAwesomeIcon icon={faCalendar} />
+                            </button>
+
+                            {row[15] == "1" &&
+                              allRows.pdfs?.map((hoja: any) =>
+                                row[COLS.fechaISO] === hoja[1] && (
+                                  <button
+                                    type="button"
+                                    className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg bg-red-50 text-red-700 transition hover:bg-red-100"
+                                    key={`pdf-${hoja[0]}`}
+                                    onClick={() => {
+                                      const url = `/static/hojas/HOJA_${hoja[0]}_${hoja[2]}_${hoja[3]}.pdf`;
+                                      abrirModalPDF(row[COLS.fechaISO], url);
+                                    }}>
+                                    <FontAwesomeIcon icon={faFilePdf} />
+                                  </button>
+                                ),
+                              )}
+
+                            {row[15] == "1" &&
+                              allRows.pdfs?.map(
+                                (hoja: any) =>
+                                  row[COLS.fechaISO] === hoja[1] &&
+                                  hoja[4] == "0" && (
+                                    <button
+                                      type="button"
+                                      className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg bg-indigo-50 text-indigo-700 transition hover:bg-indigo-100"
+                                      key={`firma-${hoja[0]}`}
                                       onClick={() => {
                                         abrirPantallaFirma(
                                           `static/hojas/HOJA_${hoja[0]}_${hoja[2]}_${hoja[3]}.pdf`,
                                           row[COLS.fechaISO],
                                         );
-                                      }}
-                                    />
-                                  </div>
-                                ),
-                            )}
+                                      }}>
+                                      <FontAwesomeIcon icon={faFileSignature} />
+                                    </button>
+                                  ),
+                              )}
 
-                          {row[15] == "1" &&
-                            allRows.pdfs?.map(
-                              //si tiene hoja y esta firmada solo la abre
-                              (hoja: any) =>
-                                row[COLS.fechaISO] === hoja[1] &&
-                                hoja[4] == "1" && (
-                                  <div className="icon-container" key={hoja[0]}>
-                                    <FontAwesomeIcon
-                                      icon={faArrowUpRightFromSquare}
-                                      style={{ cursor: "pointer" }}
+                            {row[15] == "1" &&
+                              allRows.pdfs?.map(
+                                (hoja: any) =>
+                                  row[COLS.fechaISO] === hoja[1] &&
+                                  hoja[4] == "1" && (
+                                    <button
+                                      type="button"
+                                      className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg bg-indigo-50 text-indigo-700 transition hover:bg-indigo-100"
+                                      key={`abrir-${hoja[0]}`}
                                       onClick={() => {
                                         const baseUrl = `/static/hojas/HOJA_${hoja[0]}_${hoja[2]}_${hoja[3]}.pdf`;
                                         window.open(
@@ -836,23 +802,16 @@ export default function Registros() {
                                           "_blank",
                                           "noopener,noreferrer",
                                         );
-                                      }}
-                                    />
-                                    <input
-                                      type="file"
-                                      style={{ display: "none" }}
-                                      id={`${row[COLS.fechaISO]}inputfile`}
-                                    />
-                                  </div>
-                                ),
-                            )}
+                                      }}>
+                                      <FontAwesomeIcon icon={faArrowUpRightFromSquare} />
+                                    </button>
+                                  ),
+                              )}
 
-                          {row[15] == "0" && ( //si no tiene hoja crear hoja con imagen
-                            <div className="icon-container" id="newPdf">
-                              <FontAwesomeIcon
-                                icon={faImage}
-                                className="text-white"
-                                style={{ cursor: "pointer" }}
+                            {row[15] == "0" && (
+                              <button
+                                type="button"
+                                className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg bg-slate-800 text-white transition hover:bg-slate-900"
                                 onClick={() =>
                                   triggerFileInput(
                                     row[COLS.fechaISO],
@@ -861,29 +820,28 @@ export default function Registros() {
                                     row[3],
                                     row[COLS.empresa],
                                   )
-                                }
-                              />
-                              <input
-                                type="file"
-                                style={{ display: "none" }}
-                                id={`${row[COLS.fechaISO]}inputfile`}
-                              />
-                            </div>
-                          )}
-                        </>
-                      )}
+                                }>
+                                <FontAwesomeIcon icon={faImage} />
+                              </button>
+                            )}
+                            <input
+                              type="file"
+                              style={{ display: "none" }}
+                              id={`${row[COLS.fechaISO]}inputfile`}
+                            />
+                          </>
+                        )}
+                      </div>
                     </div>
                   </td>
-
-                  <td className="border p-1">
-                    <p>
-                      <FontAwesomeIcon icon={faCalendar} /> Registro del{" "}
-                      {formatTo12h(row?.[7])}
-                    </p>
-                    <p>
-                      <FontAwesomeIcon
-                        className="cursor-pointer"
-                        icon={faNoteSticky}
+                  <td className="border-y border-slate-200 p-2 align-top">
+                    <div className="mb-2 flex items-center justify-between gap-2 text-xs font-black text-slate-950">
+                      <span>
+                        <FontAwesomeIcon icon={faCalendar} /> Registro del {formatTo12h(row?.[7])}
+                      </span>
+                      <button
+                        type="button"
+                        className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg bg-blue-50 text-blue-700 transition hover:bg-blue-100"
                         onClick={() => {
                           setAccion("nota");
                           setNombre(row[COLS.cliente]);
@@ -891,21 +849,28 @@ export default function Registros() {
                           setIdFecha(row[COLS.fechaISO]);
                           setTelefono(row[3]);
                           cambiarCliente(row[5]);
-                        }}
-                      />
-                      {row?.[5]}
-                    </p>
-                    <div className="flex">
-                      {row[9] == "NO LE INTERESA" && (
-                        <>
-                          <FontAwesomeIcon icon={faXmark} />
-                          <p>{row[12]}</p>
-                        </>
-                      )}
+                        }}>
+                        <FontAwesomeIcon icon={faNoteSticky} />
+                      </button>
                     </div>
+                    <div className="min-h-24 whitespace-pre-wrap break-words rounded-xl border border-slate-200 bg-white/75 p-3 text-sm font-semibold leading-6 text-slate-900">
+                      {row?.[5] || "Sin nota cargada"}
+                    </div>
+                    {row[9] == "NO LE INTERESA" && String(row[12] ?? "").trim() !== "" && (
+                      <div className="mt-2 rounded-xl border border-red-200 bg-white/80 p-3 shadow-sm">
+                        <div className="mb-1 flex items-center gap-2 text-[11px] font-black uppercase tracking-wide text-red-700">
+                          <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-red-100 text-red-700">
+                            <FontAwesomeIcon icon={faXmark} />
+                          </span>
+                          No le interesa
+                        </div>
+                        <p className="whitespace-pre-wrap break-words rounded-lg bg-red-50 px-3 py-2 text-sm font-bold leading-5 text-red-900">
+                          {row[12]}
+                        </p>
+                      </div>
+                    )}
                   </td>
-
-                  <td className="border p-2 align-top">
+                  <td className="rounded-r-xl border-y border-r border-slate-200 p-2 align-top">
                     <div className="flex items-start justify-between gap-3">
                       <button
                         type="button"
@@ -945,7 +910,7 @@ export default function Registros() {
                       <button
                         type="button"
                         title="Marcar razon de desinteres"
-                        className="inline-flex h-10 w-10 flex-none items-center justify-center rounded-xl border border-red-200 bg-red-50 text-red-600 shadow-sm transition hover:-translate-y-0.5 hover:bg-red-100 hover:text-red-800"
+                        className="inline-flex h-10 w-10 flex-none cursor-pointer items-center justify-center rounded-xl border border-red-200 bg-red-50 text-red-600 shadow-sm transition hover:-translate-y-0.5 hover:bg-red-100 hover:text-red-800"
                         onClick={() => {
                           setAccion("razon de desinteres");
                           setNombre(row[COLS.cliente]);
@@ -973,6 +938,7 @@ export default function Registros() {
               )}
             </tbody>
           </table>
+          </div>
 
           <div className="mt-6 flex flex-col gap-3 rounded-xl border border-slate-200 bg-white px-3 py-3 shadow-sm sm:flex-row sm:items-center sm:justify-between">
             <p className="text-sm font-bold text-slate-600">
@@ -1098,7 +1064,7 @@ export default function Registros() {
               </div>
               <button
                 type="button"
-                className="inline-flex h-10 w-10 flex-none items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 shadow-sm transition hover:bg-slate-100 hover:text-slate-950"
+                className="inline-flex h-10 w-10 flex-none cursor-pointer items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 shadow-sm transition hover:bg-slate-100 hover:text-slate-950"
                 onClick={() => setChangeTarea(false)}>
                 <FontAwesomeIcon icon={faXmark} />
               </button>
@@ -1230,45 +1196,77 @@ export default function Registros() {
       )}
 
       {motivoOpen && (
-        <div className="fixed inset-0 bg-gray-500 bg-opacity-75 flex items-center justify-center p-4 ">
-          <div className="bg-white rounded-lg shadow-xl max-w-md w-full p-7 space-y-4">
-            <h2 className="text-2xl font-bold text-gray-900 mb-6">
-              Selecciona una opción
-            </h2>
-            <div className="flex gap-5">
-              <select
-                onChange={(e) => setMotivoSelect(e.target.value)}
-                className="border border-solid"
-                defaultValue="">
-                <option value="" disabled>
-                  Selecciona una opción...
-                </option>
-                {motivo.map((e, k) => (
-                  <option key={k} value={e.razon}>
-                    {e.razon}
-                  </option>
-                ))}
-              </select>
-              <FontAwesomeIcon
-                icon={faPlus}
-                className="bg-green-500 text-white rounded-sm p-1"
-                onClick={() => addMotivo()}
-              />
-              {motivSelect && (
-                <FontAwesomeIcon
-                  icon={faTrash}
-                  className="bg-red-500 text-white rounded-sm p-1"
-                  onClick={() => deleteMotivo()}
-                />
-              )}
-            </div>
-            <div className="flex gap-2">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/55 p-4 backdrop-blur-sm">
+          <div className="w-full max-w-xl overflow-hidden rounded-2xl bg-white shadow-2xl ring-1 ring-slate-200">
+            <div className="flex items-start justify-between gap-4 border-b border-slate-200 bg-slate-50 px-6 py-5">
+              <div>
+                <p className="text-xs font-black uppercase tracking-[0.18em] text-red-700">
+                  No le interesa
+                </p>
+                <h2 className="mt-1 text-2xl font-black text-slate-950">
+                  Seleccionar razón
+                </h2>
+                <p className="mt-1 text-sm font-semibold text-slate-500">
+                  Elegí o administrá el motivo de desinterés del cliente.
+                </p>
+              </div>
               <button
-                className="px-5 py-3 bg-red-400 rounded-sm cursor-pointer"
+                type="button"
+                className="inline-flex h-10 w-10 flex-none cursor-pointer items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 shadow-sm transition hover:bg-slate-100 hover:text-slate-950"
+                onClick={() => setMotivoOpen(false)}>
+                <FontAwesomeIcon icon={faXmark} />
+              </button>
+            </div>
+
+            <div className="grid gap-4 p-6">
+              <label>
+                <span className="mb-2 block text-xs font-black uppercase tracking-wide text-slate-600">
+                  Razón de desinterés
+                </span>
+                <select
+                  onChange={(e) => setMotivoSelect(e.target.value)}
+                  className="h-11 w-full cursor-pointer rounded-xl border border-slate-300 bg-white px-3 text-sm font-bold text-slate-900 outline-none transition focus:border-red-500 focus:ring-4 focus:ring-red-100"
+                  defaultValue="">
+                  <option value="" disabled>
+                    Selecciona una opción...
+                  </option>
+                  {motivo.map((e, k) => (
+                    <option key={k} value={e.razon}>
+                      {e.razon}
+                    </option>
+                  ))}
+                </select>
+              </label>
+
+              <div className="flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  className="inline-flex h-10 cursor-pointer items-center justify-center gap-2 rounded-xl bg-emerald-50 px-4 text-sm font-black text-emerald-700 transition hover:bg-emerald-100"
+                  onClick={() => addMotivo()}>
+                  <FontAwesomeIcon icon={faPlus} />
+                  Agregar razón
+                </button>
+                {motivSelect && (
+                  <button
+                    type="button"
+                    className="inline-flex h-10 cursor-pointer items-center justify-center gap-2 rounded-xl bg-red-50 px-4 text-sm font-black text-red-700 transition hover:bg-red-100"
+                    onClick={() => deleteMotivo()}>
+                    <FontAwesomeIcon icon={faTrash} />
+                    Eliminar razón
+                  </button>
+                )}
+              </div>
+            </div>
+
+            <div className="flex flex-col-reverse gap-3 border-t border-slate-200 bg-white px-6 py-4 sm:flex-row sm:justify-end">
+              <button
+                type="button"
+                className="inline-flex h-11 cursor-pointer items-center justify-center rounded-xl border border-slate-300 bg-white px-5 text-sm font-black text-slate-700 transition hover:bg-slate-100"
                 onClick={() => setMotivoOpen(false)}>
                 Cancelar
               </button>
               <button
+                type="button"
                 onClick={() => {
                   cambiarRegistro({
                     datonuevo: motivSelect,
@@ -1281,8 +1279,9 @@ export default function Registros() {
                   });
                   setMotivoOpen(false);
                 }}
-                className="px-5 py-3 bg-green-400 rounded-sm cursor-pointer">
-                Guardar
+                className="inline-flex h-11 cursor-pointer items-center justify-center rounded-xl bg-red-700 px-5 text-sm font-black text-white shadow-lg shadow-red-700/20 transition hover:bg-red-800 disabled:cursor-not-allowed disabled:opacity-50"
+                disabled={!motivSelect}>
+                Guardar razón
               </button>
             </div>
           </div>
@@ -1291,6 +1290,25 @@ export default function Registros() {
     </div>
   );
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 

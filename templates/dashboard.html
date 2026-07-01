@@ -1,4 +1,4 @@
-﻿{% extends 'index.html' %}
+{% extends 'index.html' %}
 
 {% block titulo %}
 Administración Los Andes | Inicio
@@ -56,7 +56,7 @@ Administración Los Andes | Inicio
         }
 
         .btn-empresa, .btn-empresa-hidden {
-          
+
           text-align: center;
             font-family: 'Rubik', sans-serif;
             border: none;
@@ -338,6 +338,26 @@ Administración Los Andes | Inicio
           }
         }
 
+        @keyframes agent-pulse {
+          0%, 100% {
+            transform: scale(1);
+            box-shadow: 0 0 0 0 rgba(15, 118, 110, 0.22);
+          }
+          50% {
+            transform: scale(1.04);
+            box-shadow: 0 0 0 7px rgba(15, 118, 110, 0);
+          }
+        }
+
+        @keyframes agent-sheen {
+          0%, 45% {
+            transform: translateX(-140%) rotate(14deg);
+          }
+          75%, 100% {
+            transform: translateX(140%) rotate(14deg);
+          }
+        }
+
         @keyframes sheen {
           0%, 45% {
             transform: translateX(-100%);
@@ -396,9 +416,73 @@ Administración Los Andes | Inicio
 
         .dashboard-titlebar h1 {
           margin: 0;
-          color: #16213a;
-          font-size: clamp(1.2rem, 1.7vw, 1.75rem);
+        }
+
+        .agent-welcome {
+          position: relative;
+          display: inline-flex;
+          align-items: center;
+          gap: 10px;
+          min-height: 42px;
+          max-width: min(520px, 100%);
+          padding: 5px 15px 5px 6px;
+          border: 1px solid rgba(15, 118, 110, 0.16);
+          border-radius: 999px;
+          background: linear-gradient(135deg, rgba(236, 253, 245, 0.95), rgba(240, 253, 250, 0.82));
+          color: #12312d;
+          box-shadow: 0 10px 24px rgba(15, 23, 42, 0.08);
+          overflow: hidden;
+        }
+
+        .agent-welcome::after {
+          content: "";
+          position: absolute;
+          inset: -30% auto -30% 0;
+          width: 58px;
+          background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.72), transparent);
+          animation: agent-sheen 4.8s ease-in-out infinite;
+          pointer-events: none;
+        }
+
+        .agent-welcome i {
+          position: relative;
+          z-index: 1;
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          width: 32px;
+          height: 32px;
+          border-radius: 999px;
+          background: linear-gradient(135deg, #059669, #0f766e);
+          color: #fff;
+          font-size: 14px;
+          animation: agent-pulse 2.8s ease-in-out infinite;
+        }
+
+        .agent-welcome-text {
+          position: relative;
+          z-index: 1;
+          display: flex;
+          flex-direction: column;
+          min-width: 0;
+          line-height: 1.05;
+        }
+
+        .agent-welcome-label {
+          color: #64748b;
+          font-size: 11px;
+          font-weight: 800;
+          text-transform: uppercase;
+        }
+
+        .agent-welcome-name {
+          max-width: 360px;
+          color: #0f172a;
+          font-size: clamp(1rem, 1.25vw, 1.25rem);
           font-weight: 900;
+          overflow: hidden;
+          text-overflow: ellipsis;
+          white-space: nowrap;
         }
 
         .dashboard-actions {
@@ -459,7 +543,7 @@ Administración Los Andes | Inicio
 
         .dashboard-main-layout {
           display: grid;
-          grid-template-columns: minmax(0, 1fr) minmax(340px, 420px);
+          grid-template-columns: minmax(0, 7fr) minmax(360px, 3fr);
           gap: 18px;
           align-items: start;
           margin-bottom: 25px;
@@ -746,25 +830,27 @@ Administración Los Andes | Inicio
 
         .dashboard-primary table tr td:nth-child(2),
         .dashboard-primary table tr th:nth-child(2) {
-          width: 12%;
+          width: 11%;
         }
 
         .dashboard-primary table tr td:nth-child(3),
         .dashboard-primary table tr th:nth-child(3) {
-          width: 22%;
+          width: 19%;
         }
 
         .dashboard-primary table tr td:nth-child(4),
         .dashboard-primary table tr th:nth-child(4) {
-          width: 40%;
+          width: 42%;
         }
 
         .dashboard-primary table tr td:nth-child(5),
         .dashboard-primary table tr th:nth-child(5) {
-          width: 22%;
+          width: 18%;
         }
 
-        .dashboard-primary table tr td:last-child {
+        .dashboard-primary table tr td:last-child,
+        .dashboard-primary table tr th:last-child {
+          width: 64px;
           text-align: center;
         }
 
@@ -901,7 +987,7 @@ Administración Los Andes | Inicio
         .dashboard-primary tr td:nth-child(2) > .icon-container {
           display: inline-block;
           width: 100%;
-          max-width: 190px;
+          max-width: 100%;
           height: auto;
           margin: 0;
           padding: 0;
@@ -917,17 +1003,22 @@ Administración Los Andes | Inicio
         }
 
         .dashboard-primary tr td:nth-child(2) > .icon-container select {
+          display: block;
           position: static;
           width: 100% !important;
-          min-width: 126px;
+          max-width: 100%;
+          min-width: 0;
           min-height: 34px;
-          padding: 6px 26px 6px 10px;
+          padding: 6px 22px 6px 8px;
           opacity: 1;
           color: #0f172a !important;
           background: #ffffff !important;
           border: 1px solid rgba(15, 23, 42, 0.14) !important;
           border-radius: 8px;
           box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
+          overflow: hidden;
+          text-overflow: ellipsis;
+          white-space: nowrap;
         }
 
         .dashboard-primary .tooltip,
@@ -1095,6 +1186,47 @@ Administración Los Andes | Inicio
           color: #fff;
         }
 
+        .dashboard-primary details,
+        .dashboard-side details {
+          max-width: 100%;
+          overflow: hidden;
+        }
+
+        .dashboard-primary {
+          overflow: hidden;
+        }
+
+        .dashboard-primary table,
+        .dashboard-side table {
+          width: 100% !important;
+          max-width: 100%;
+          table-layout: fixed;
+        }
+
+        .dashboard-primary td,
+        .dashboard-primary th,
+        .dashboard-side td,
+        .dashboard-side th {
+          overflow-wrap: anywhere;
+          word-break: break-word;
+        }
+
+        .dashboard-primary td select,
+        .dashboard-side td select,
+        .dashboard-primary td input,
+        .dashboard-side td input {
+          max-width: 100%;
+          box-sizing: border-box;
+        }
+
+        .dashboard-side {
+          overflow: hidden;
+        }
+
+        .dashboard-side table td,
+        .dashboard-side table th {
+          padding-inline: 8px !important;
+        }
         @media (max-width: 1180px) {
           .dashboard-main-layout {
             display: block;
@@ -1130,7 +1262,7 @@ Administración Los Andes | Inicio
 {% block body %}
 <div id="main-content">
   <div class="dashboard-titlebar">
-    <h1>Bienvenido {{ current_user.fullname }}</h1>
+    <h1 class="agent-welcome"><i class="fa fa-user-circle"></i><span class="agent-welcome-text"><span class="agent-welcome-label">Agente conectado</span><span class="agent-welcome-name">{{ current_user.fullname }}</span></span></h1>
     <div class="dashboard-actions">
       <button class="dashboard-action add-company" id="openPopupBtn" type="button"><i class="fa fa-plus"></i> Nueva empresa</button>
       <button class="dashboard-action edit-company" id="toggleEditCompaniesBtn" type="button" onclick="mostrarEditarEmpresas()"><i class="fa fa-pencil"></i> Editar empresas</button>
@@ -1289,39 +1421,37 @@ Administración Los Andes | Inicio
               </span></span>
             </span>
           </td>
-          
+
           {% endif %}
           {% endfor %}
       </tr>
     </table>
-  {% if porvencer == () and vencidos == () and vencehoy == () %}
+  {% if not porvencer and not vencidos and not vencehoy %}
   <div style="margin-bottom: 25px;">
   {% else %}
   <div class="dashboard-main-layout">
   {% endif %}
   <section class="dashboard-primary">
+    {% if pendiente_tareas %}
     <details class="task-disclosure today" open>
     <summary><i class="fa fa-calendar-check-o"></i> Tareas para hoy <span>{{ pendiente_tareas|length }}</span></summary>
-    {% if porvencer == () and vencidos == () and vencehoy == () %}
+    {% if not porvencer and not vencidos and not vencehoy %}
     <table style="width: 100%; margin: 0 auto; margin-bottom: 25px; {% if pendiente_tareas == () %}box-shadow: none; padding: 0;{% endif %}">
     {% else %}
     <table style="width: 100%; margin-bottom: 25px; {% if pendiente_tareas == () %}box-shadow: none; padding: 0;{% endif %}">
     {% endif %}
-    {% if pendiente_tareas != () %}
+    {% if pendiente_tareas %}
       <tr>
         <td></td>
         <th>Empresa</th>
         <th>Cliente</th>
         <th>Notas de llamada</th>
         <th>Tarea</th>
+        <th></th>
       </tr>
-    {% else %}
-    <tr>
-      <th style="color: #00ba00; font-size: 22px; background: none; text-align: center;"><img src="{{ url_for('static', filename='img/cheque.png') }}" width="20" height="20"> No tiene tareas para hoy • {{ nombre_dia_hoy }}</th>
-    </tr>
     {% endif %}
     {% for t in pendiente_tareas %}
-    
+
     {% if t[13] == 'REGISTRO' %}
     <tr>
         <td style="margin: 0; padding: 0;">
@@ -1430,20 +1560,19 @@ Administración Los Andes | Inicio
     {% endfor %}
     </table>
     </details>
+    {% endif %}
 
+    {% if pendiente_recordatorios %}
     <details class="task-disclosure reminders" open>
     <summary><i class="fa fa-bell"></i> Recordatorios para hoy <span>{{ pendiente_recordatorios|length }}</span></summary>
     <table style="width: 100%; margin-bottom: 25px; {% if pendiente_recordatorios == () %}box-shadow: none; padding: 0;{% endif %}">
-    {% if pendiente_recordatorios != () %}
+    {% if pendiente_recordatorios %}
       <tr>
         <td></td>
         <th colspan="2">Tipo</th>
         <th>Detalle</th>
         <th>Recordatorio</th>
-      </tr>
-    {% else %}
-      <tr>
-        <th style="color: #00ba00; font-size: 22px; background: none; text-align: center;"><img src="{{ url_for('static', filename='img/cheque.png') }}" width="20" height="20"> No tiene recordatorios para hoy • {{ nombre_dia_hoy }}</th>
+        <th></th>
       </tr>
     {% endif %}
     {% for t in pendiente_recordatorios %}
@@ -1494,11 +1623,12 @@ Administración Los Andes | Inicio
     {% endfor %}
     </table>
     </details>
+    {% endif %}
 
-    {% if atrasados_tareas != () %}
+    {% if atrasados_tareas %}
     <details class="task-disclosure pending" open>
     <summary><i class="fa fa-clock-o"></i> Tareas atrasadas <span>{{ atrasados_tareas|length }}</span></summary>
-    {% if porvencer == () and vencidos == () and vencehoy == () %}
+    {% if not porvencer and not vencidos and not vencehoy %}
     <table style="width: 100%; margin: 0 auto; margin-bottom: 25px; border: 3px solid transparent;" class="animated-border">
     {% else %}
     <table style="width: 100%; margin-bottom: 25px; border: 3px solid transparent;" class="animated-border">
@@ -1509,6 +1639,7 @@ Administración Los Andes | Inicio
         <th>Cliente</th>
         <th>Notas de llamada</th>
         <th>Tarea pendiente</th>
+        <th></th>
       </tr>
       {% for a in atrasados_tareas %}
       {% if a[16] == 'REGISTRO' %}
@@ -1560,12 +1691,12 @@ Administración Los Andes | Inicio
         </td>
 
         <td>
-          
+
         {% if a[12] %}
         Fecha de tarea: {{a[12]}}
         <br>
         {% endif %}
-        
+
         <span class="icon-container"><i class="fa fa-briefcase" style="cursor: pointer; color: #000080" onclick="setearPopUp('{{a[9]}}', '{{a[2]}}', '{{a[4]}}', '{{a[8]}}', '{{a[14]}}', '{{a[10]}}', '{{a[3]}}', true)"></i><span class="tooltip" id="tooltip-editar">Cambiar fecha de tarea</span></span>
         {% if a[5] %}
         <span style="color: #000080">
@@ -1650,7 +1781,7 @@ Administración Los Andes | Inicio
     </details>
     {% endif %}
 
-    {% if atrasados_recordatorios != () %}
+    {% if atrasados_recordatorios %}
     <details class="task-disclosure reminders pending" open>
     <summary><i class="fa fa-bell"></i> Recordatorios atrasados <span>{{ atrasados_recordatorios|length }}</span></summary>
     <table style="width: 100%; margin-bottom: 25px; border: 3px solid transparent;" class="animated-border">
@@ -1659,6 +1790,7 @@ Administración Los Andes | Inicio
         <th colspan="2">Tipo</th>
         <th>Detalle</th>
         <th>Recordatorio pendiente</th>
+        <th></th>
       </tr>
       {% for a in atrasados_recordatorios %}
       <tr>
@@ -1698,8 +1830,9 @@ Administración Los Andes | Inicio
     </table>
     </details>
     {% endif %}
-    
+
   </section>
+  {% if vencehoy or vencidos or porvencer %}
   <aside class="dashboard-side">
     {% if vencehoy %}
     <details class="payments-disclosure due-today">
@@ -1905,6 +2038,7 @@ Administración Los Andes | Inicio
     </details>
     {% endif %}
   </aside>
+  {% endif %}
   </div>
   <form method="POST" name="formulario_actualizacion" id="formulario_actualizacion">
     <input type="hidden" name="menuempresa" id="menuempresa">
@@ -2058,5 +2192,3 @@ Administración Los Andes | Inicio
   });
 </script>
 {% endblock %}
-
-

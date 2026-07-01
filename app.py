@@ -1,4 +1,4 @@
-﻿from flask import Flask,current_app, render_template, request, redirect, url_for, Response, send_file, json, jsonify, g, session
+from flask import Flask,current_app, render_template, request, redirect, url_for, Response, send_file, json, jsonify, g, session
 from flask_mysqldb import MySQL
 from flask_login import LoginManager, login_required, logout_user, login_user, current_user, UserMixin
 from config import config
@@ -8,6 +8,7 @@ import datetime as dt
 import base64
 import io
 import os
+import mimetypes
 from datetime import date
 import smtplib, ssl
 from flask_cors import CORS
@@ -101,6 +102,17 @@ def _password_matches(stored_password, candidate_password):
 def _hash_password(password):
     return password
 
+
+def _digits_only(value):
+    return ''.join(ch for ch in str(value or '') if ch.isdigit())
+
+
+def registrar_movimiento(cursor, mov, nombre=None, telefono=None, datonuevo=None, agente=None):
+    cursor.execute(
+        "INSERT INTO movimientos (mov, date_mov, agente, nombre, telefono, datonuevo) VALUES (%s, NOW(), %s, %s, %s, %s)",
+        (mov, agente or current_user.fullname, nombre, telefono, datonuevo)
+    )
+
 @app.route('/')
 def index():
     return redirect(url_for('login'))
@@ -155,7 +167,7 @@ def seguimiento(telefono, nombre):
     empresas = cursor.fetchall()
     cursor.execute("SELECT fullname from auth;")
     agentes = cursor.fetchall()
-    cursor.execute("SELECT id, nombre, DATE_FORMAT(fechasubido, '%%d/%%m/%%Y a las %%h:%%i %%p'), agente FROM documentos WHERE idfecha = %s;", (registros[0][7],))
+    cursor.execute("SELECT id, nombre, DATE_FORMAT(fechasubido, '%%d/%%m/%%Y a las %%h:%%i %%p'), agente FROM documentos WHERE idfecha = %s ORDER BY fechasubido DESC;", (registros[0][7],))
     documentos = cursor.fetchall()
     return render_template('seguimiento.html', registros=registros, movimientos=movimientos, preguntas=preguntas, tareas=tareas, empresas=empresas, agentes=agentes, documentos=documentos)
 
@@ -164,24 +176,40 @@ def seguimiento(telefono, nombre):
 def upload_file():
     if 'file' not in request.files:
         return redirect(request.url)
-    
+
     files = request.files.getlist('file')
     if not files or all(file.filename == '' for file in files):
         return redirect(request.url)
-    
+
     telefono = request.form.get('telefono')
     nombre = request.form.get('nombre')
     idfecha = request.form.get('idfecha')
+    nombres_personalizados = request.form.get('file_names') or '[]'
+    try:
+        nombres_personalizados = json.loads(nombres_personalizados)
+    except Exception:
+        nombres_personalizados = []
+
     if not telefono or not nombre:
         return redirect(request.url)
-    
+
     cursor = db.connection.cursor()
-    for file in files:
+    for index, file in enumerate(files):
         if file and file.filename != '':
-            filename = secure_filename(file.filename)
+            original_name = secure_filename(file.filename)
+            custom_name = ''
+            if index < len(nombres_personalizados):
+                custom_name = secure_filename((nombres_personalizados[index] or '').strip())
+            if custom_name:
+                original_ext = os.path.splitext(original_name)[1]
+                custom_ext = os.path.splitext(custom_name)[1]
+                filename = custom_name if custom_ext else f"{custom_name}{original_ext}"
+            else:
+                filename = original_name
             file_data = file.read()
             cursor.execute("INSERT INTO documentos (idfecha, documento, nombre, fechasubido, agente) VALUES (%s, %s, %s, NOW(), %s)", (idfecha, file_data, filename, current_user.fullname))
-    
+            registrar_movimiento(cursor, 'Subió un archivo al seguimiento.', nombre=nombre, telefono=telefono, datonuevo=filename)
+
     db.connection.commit()
     cursor.close()
     return redirect(url_for('seguimiento', telefono=telefono, nombre=nombre))
@@ -190,15 +218,47 @@ def upload_file():
 @login_required
 def get_document(document_id):
     cursor = db.connection.cursor()
-    cursor.execute("SELECT nombre, documento FROM documentos WHERE id = %s", (document_id,))
+    cursor.execute(
+        """
+        SELECT documentos.nombre, documentos.documento, registros.nombre, registros.telefono
+        FROM documentos
+        LEFT JOIN registros ON registros.fecha = documentos.idfecha AND registros.estado = 'registro'
+        WHERE documentos.id = %s
+        LIMIT 1
+        """,
+        (document_id,)
+    )
     document = cursor.fetchone()
-    cursor.close()
-    
+
     if document:
-        filename, file_data = document
-        return send_file(BytesIO(file_data), download_name=filename, as_attachment=False)
-    else:
-        return "Documento no encontrado", 404
+        filename, file_data, nombre_cliente, telefono_cliente = document
+        download = request.args.get('download') == '1'
+        movimiento = 'Descargó un archivo del seguimiento.' if download else 'Visualizó un archivo del seguimiento.'
+        registrar_movimiento(cursor, movimiento, nombre=nombre_cliente, telefono=telefono_cliente, datonuevo=filename)
+        db.connection.commit()
+        cursor.close()
+        mimetype = mimetypes.guess_type(filename)[0] or 'application/octet-stream'
+        return send_file(BytesIO(file_data), mimetype=mimetype, download_name=filename, as_attachment=download)
+    cursor.close()
+    return "Documento no encontrado", 404
+
+@app.route('/document/<int:document_id>/delete', methods=['POST'])
+@login_required
+def delete_document(document_id):
+    telefono = request.form.get('telefono')
+    nombre = request.form.get('nombre')
+    cursor = db.connection.cursor()
+    cursor.execute("SELECT nombre FROM documentos WHERE id = %s", (document_id,))
+    document = cursor.fetchone()
+    if not document:
+        cursor.close()
+        return redirect(url_for('seguimiento', telefono=telefono, nombre=nombre))
+    filename = document[0]
+    cursor.execute("DELETE FROM documentos WHERE id = %s", (document_id,))
+    registrar_movimiento(cursor, 'Eliminó un archivo del seguimiento.', nombre=nombre, telefono=telefono, datonuevo=filename)
+    db.connection.commit()
+    cursor.close()
+    return redirect(url_for('seguimiento', telefono=telefono, nombre=nombre))
 
 @app.route('/usuarios/nuevousuario', methods=['GET', 'POST'])
 @login_required
@@ -905,7 +965,7 @@ def movimientos():
     rows_per_page = 20
     page = int(request.args.get('page', 1))
     offset = (page - 1) * rows_per_page
-    query = "SELECT mov, DATE_FORMAT(date_mov, '%%d %%M %%Y • %%h:%%i %%p') AS formatted_date, agente, nombre, datonuevo FROM movimientos"
+    query = "SELECT mov, DATE_FORMAT(date_mov, '%%d %%M %%Y • %%h:%%i %%p') AS formatted_date, agente, nombre, telefono, datonuevo FROM movimientos"
     filters = []
     params = []
     
@@ -914,9 +974,9 @@ def movimientos():
         params.append(fecha)
     
     if search:
-        filters.append("(mov LIKE %s OR agente LIKE %s OR nombre LIKE %s OR datonuevo LIKE %s)")
+        filters.append("(mov LIKE %s OR agente LIKE %s OR nombre LIKE %s OR telefono LIKE %s OR datonuevo LIKE %s)")
         search_param = f"%{search}%"
-        params.extend([search_param, search_param, search_param, search_param])
+        params.extend([search_param, search_param, search_param, search_param, search_param])
         
     if filters:
         query += " WHERE " + " AND ".join(filters)
@@ -1641,52 +1701,35 @@ def pdf():
 def registrarLlamada():
     if request.method == 'POST':
         empresa = request.form.get('empresa')
-        nombre = request.form.get('nombre').strip().upper()
-        telefono_sn = request.form.get('telefono')
-        direccion = request.form.get('direccion').strip().upper().replace("'", '')
-        email = request.form.get('email').replace(' ','').lower()
-        nota = request.form.get('nota')
-        if nota:
-            nota = nota.replace('\n','.')
-            nota = nota.strip().upper().replace("'", '´')
-        else:
-            nota = ''
-        tarea = request.form.get('tarea')
-        fechatarea = request.form.get('fechatarea')
-        fecha_tarea = fechatarea[:10]
-        hora_tarea = fechatarea[11:]
-        telefono = ''
-        for n in telefono_sn:
-            if n.isdigit():
-                telefono = telefono+n
+        nombre = (request.form.get('nombre') or '').strip().upper()
+        telefono = _digits_only(request.form.get('telefono'))
+        direccion = (request.form.get('direccion') or '').strip().upper()
+        email = (request.form.get('email') or '').replace(' ', '').lower()
+        nota = (request.form.get('nota') or '').replace('\n', '.').strip().upper()
+        tarea = request.form.get('tarea') or '0'
+        fechatarea = request.form.get('fechatarea') or ''
+        fecha_tarea = fechatarea[:10] or None
+        hora_tarea = fechatarea[11:] or None
         perfil = request.form.get('perfil')
         cursor = db.connection.cursor()
-        cursor.execute(f"INSERT INTO registros (empresa, agente, nombre, telefono, direccion, email, motivo, fecha, tarea, fecha_tarea, hora_tarea, estado, perfil, nota_rechazo) VALUES ('{empresa}', '{current_user.fullname}', '{nombre}', '{telefono}', '{direccion}', '{email}', '{nota}', now(), {tarea}, '{fecha_tarea}', '{hora_tarea}', 'registro', '{perfil}', '');")
-        #cursor.execute("INSERT INTO registros (empresa, agente, nombre, telefono, direccion, email, motivo, fecha, tarea, fecha_tarea, hora_tarea, estado) VALUES (%s, %s, %s, %s, %s, %s, %s, 'now()', %s, %s, %s, 'registro')", (empresa, current_user.fullname, nombre, telefono, direccion, email, nota, tarea, fecha_tarea, hora_tarea))
-        
-        if tarea == 0:
-            cursor.execute(f"INSERT INTO movimientos (mov, date_mov, agente, nombre, telefono, datonuevo) VALUES ('Registró una llamada sin ninguna tarea asignada.', now(), '{current_user.fullname}', '{nombre}', '{telefono}', '{nota}')")
-            #cursor.execute("INSERT INTO movimientos (mov, date_mov, agente, nombre, telefono, datonuevo) VALUES ('Registró una llamada sin ninguna tarea asignada.', 'now()', %s, %s, %s, %s)", (current_user.fullname, nombre, telefono, nota))
-        else:
-            cursor.execute(f"INSERT INTO movimientos (mov, date_mov, agente, nombre, telefono, datonuevo) VALUES ('Registró una llamada.', now(), '{current_user.fullname}', '{nombre}', '{telefono}', '{nota}')")
-            #cursor.execute("INSERT INTO movimientos (mov, date_mov, agente, nombre, telefono, datonuevo) VALUES ('Registró una llamada.', 'now()', %s, %s, %s, %s)", (current_user.fullname, nombre, telefono, nota))
-            
-        #if num_preguntas != 0:
-        #    for i in range(1, int(num_preguntas)+1):
-        #        respuesta = request.form[f'respuesta{i}.0'].strip().upper()
-        #        if respuesta != '':
-        #            pregunta = request.form[f'pregunta{i}.0']
-        #            cursor.execute(f"insert into registros (fecha, estado, pregunta, respuesta, telefono, cotizaciontotal) VALUES (now(), 'pregunta', '{pregunta}', '{respuesta}', '{telefono}', null)")
-        if not fechatarea:
-            cursor.execute(f"UPDATE registros SET fecha_tarea = null, hora_tarea = null WHERE fecha_tarea = '0000-00-00' AND hora_tarea = '';")
+        cursor.execute(
+            """
+            INSERT INTO registros (empresa, agente, nombre, telefono, direccion, email, motivo, fecha, tarea, fecha_tarea, hora_tarea, estado, perfil, nota_rechazo)
+            VALUES (%s, %s, %s, %s, %s, %s, %s, NOW(), %s, %s, %s, 'registro', %s, '')
+            """,
+            (empresa, current_user.fullname, nombre, telefono, direccion, email, nota, tarea, fecha_tarea, hora_tarea, perfil)
+        )
+        movimiento = 'Registró una llamada sin ninguna tarea asignada.' if str(tarea) == '0' else 'Registró una llamada.'
+        registrar_movimiento(cursor, movimiento, nombre=nombre, telefono=telefono, datonuevo=nota)
         db.connection.commit()
         cursor.close()
         return jsonify({'status': 'success', 'redireccion': None})
-    
+    return Response(status=204)
+
 @app.route('/motivos/nuevo', methods=['GET', 'POST'])
 @login_required
 def agregarMotivo():  
-    nuevom = request.form.get('nuevom') 
+    nuevom = (request.form.get('nuevom') or '').strip().upper()
     cursor = db.connection.cursor()
     cursor.execute(f"INSERT INTO motivos VALUES ('{nuevom}')")
     db.connection.commit()
@@ -1699,15 +1742,22 @@ def cambiarAgenteRecordatorio():
     accion = request.form.get('accion')
     idfecha = request.form.get('idfecha')
     cursor = db.connection.cursor()
+    cursor.execute("SELECT titulo, agente FROM recordatorios WHERE idtarea = %s", (idfecha,))
+    recordatorio = cursor.fetchone()
+    titulo = recordatorio[0] if recordatorio else None
     if accion == 'agente':
         nuevo = request.form.get('nuevo')
-        cursor.execute(f"UPDATE recordatorios SET agente = '{nuevo}' WHERE idtarea = '{idfecha}';")
+        cursor.execute("UPDATE recordatorios SET agente = %s WHERE idtarea = %s", (nuevo, idfecha))
+        registrar_movimiento(cursor, 'Cambió el agente de un recordatorio.', datonuevo=f"{titulo or ''} -> {nuevo}")
     elif accion == 'realizado':
-        cursor.execute(f"UPDATE recordatorios SET realizada = 1 WHERE idtarea = '{idfecha}';")
+        cursor.execute("UPDATE recordatorios SET realizada = 1 WHERE idtarea = %s", (idfecha,))
+        registrar_movimiento(cursor, 'Marcó un recordatorio como realizado.', datonuevo=titulo)
     elif accion == 'pendiente':
-        cursor.execute(f"UPDATE recordatorios SET realizada = 0 WHERE idtarea = '{idfecha}';")
+        cursor.execute("UPDATE recordatorios SET realizada = 0 WHERE idtarea = %s", (idfecha,))
+        registrar_movimiento(cursor, 'Marcó un recordatorio como pendiente.', datonuevo=titulo)
     elif accion == 'eliminar':
-        cursor.execute(f"DELETE FROM recordatorios WHERE idtarea = '{idfecha}';")
+        cursor.execute("DELETE FROM recordatorios WHERE idtarea = %s", (idfecha,))
+        registrar_movimiento(cursor, 'Eliminó un recordatorio.', datonuevo=titulo)
     db.connection.commit()
     cursor.close()
     return jsonify({'status': 'success', 'accion': accion})
@@ -1715,14 +1765,10 @@ def cambiarAgenteRecordatorio():
 @app.route('/recordatorios/nuevo', methods=['GET', 'POST'])
 @login_required
 def nuevoRecordatorio():
-    #FORMDATA IMPRIMIR
-    #data = request.form
-    #for key, value in data.items():
-    #    print(f"{key}: {value}")
     recordatorioid = request.form.get('recordatorioid')
-    titulo = request.form.get('titulo').upper().strip()
-    descripcion = request.form.get('descripcion').upper().strip()
-    date = request.form.get('fecha').strip()
+    titulo = (request.form.get('titulo') or '').upper().strip()
+    descripcion = (request.form.get('descripcion') or '').upper().strip()
+    date = (request.form.get('fecha') or '').strip()
     if date:
         fecha = date[:10]
         hora = date[11:]
@@ -1733,13 +1779,15 @@ def nuevoRecordatorio():
     preaviso = request.form.get('preaviso')
     cursor = db.connection.cursor()
     if recordatorioid:
-        #cursor.execute("UPDATE recordatorios SET titulo = %s, descripcion = %s, fecha_rec = %s, hora_rec = %s, prioridad =%s, tipo = %s, preaviso = %s WHERE idtarea = %s)", (titulo, descripcion, fecha, hora, prioridad, tipo, preaviso, recordatorioid))
-        cursor.execute(f"UPDATE recordatorios SET titulo = '{titulo}', descripcion = '{descripcion}', fecha_rec = '{fecha}', hora_rec = '{hora}', prioridad = {int(prioridad)}, preaviso = {int(preaviso)} WHERE idtarea = '{recordatorioid}';")
+        cursor.execute(
+            "UPDATE recordatorios SET titulo = %s, descripcion = %s, fecha_rec = %s, hora_rec = %s, prioridad = %s, preaviso = %s WHERE idtarea = %s",
+            (titulo, descripcion, fecha, hora, prioridad, preaviso, recordatorioid)
+        )
         instruccion = 'Modificó un recordatorio.'
     else:
-        cursor.execute("INSERT INTO recordatorios VALUES (now(), %s, %s, %s, %s, %s, 0, %s, %s)", (titulo, descripcion, fecha, hora, prioridad, current_user.fullname, preaviso))
+        cursor.execute("INSERT INTO recordatorios VALUES (NOW(), %s, %s, %s, %s, %s, 0, %s, %s)", (titulo, descripcion, fecha, hora, prioridad, current_user.fullname, preaviso))
         instruccion = 'Creó un recordatorio.'
-    cursor.execute(f"INSERT INTO movimientos (mov, date_mov, agente, datonuevo) VALUES ('{instruccion}', now(), '{current_user.fullname}', '{titulo}');")
+    registrar_movimiento(cursor, instruccion, datonuevo=titulo)
     db.connection.commit()
     cursor.close()
     return jsonify({'status': 'success', 'recordatorioid': recordatorioid})
@@ -1757,59 +1805,57 @@ def eliminarMotivo():
 @app.route('/registros/editarregistro/actualizar', methods=['GET', 'POST'])
 @login_required
 def actualizarRegistro():
+    redireccion = None
     if request.method == 'POST':
         cursor = db.connection.cursor()
         data = request.get_json(silent=True) or {}
-        datonuevo   = (data.get('datonuevo') or '').strip().upper()
-        idfecha     = data.get('idfecha')
-        accion      = data.get('accion')
+        datonuevo = (data.get('datonuevo') or '').strip().upper()
+        idfecha = data.get('idfecha')
+        accion = data.get('accion')
         redireccion = data.get('redireccion')
-        nombre      = data.get('nombre')
-        telefono    = data.get('telefono')
-        
+        nombre = data.get('nombre')
+        telefono = data.get('telefono')
+
         if accion == 'empresa':
-            cursor.execute(f"UPDATE registros SET empresa = '{datonuevo}' WHERE fecha = '{idfecha}' and estado = 'registro';")
-            cursor.execute(f"insert into movimientos (mov, date_mov, agente, nombre, telefono, datonuevo) values ('Cambió la empresa.', now(), '{current_user.fullname}', '{nombre}', '{telefono}', '{datonuevo}')")
+            cursor.execute("UPDATE registros SET empresa = %s WHERE fecha = %s AND estado = 'registro'", (datonuevo, idfecha))
+            registrar_movimiento(cursor, 'Cambió la empresa.', nombre=nombre, telefono=telefono, datonuevo=datonuevo)
         elif accion == 'agente':
-            cursor.execute(f"UPDATE registros SET agente ='{datonuevo}' WHERE fecha = '{idfecha}' AND estado = 'registro';")
-            cursor.execute(f"insert into movimientos (mov, date_mov, agente, nombre, telefono, datonuevo) values ('Cambió de agente.', now(), '{current_user.fullname}', '{nombre}', '{telefono}', '{datonuevo}')")
+            cursor.execute("UPDATE registros SET agente = %s WHERE fecha = %s AND estado = 'registro'", (datonuevo, idfecha))
+            registrar_movimiento(cursor, 'Cambió de agente.', nombre=nombre, telefono=telefono, datonuevo=datonuevo)
         elif accion == 'nombre':
-            cursor.execute(f"UPDATE registros SET nombre = '{datonuevo}' WHERE estado = 'registro' AND fecha = '{idfecha}';")
-            cursor.execute(f"insert into movimientos (mov, date_mov, agente, nombre, telefono, datonuevo) values ('Cambió el nombre.', now(), '{current_user.fullname}', '{nombre}', '{telefono}', '{datonuevo}')")
+            cursor.execute("UPDATE registros SET nombre = %s WHERE estado = 'registro' AND fecha = %s", (datonuevo, idfecha))
+            registrar_movimiento(cursor, 'Cambió el nombre.', nombre=nombre, telefono=telefono, datonuevo=datonuevo)
         elif accion == 'telefono':
-            telefono = ''
-            for n in datonuevo:
-                if n.isdigit():
-                    telefono = telefono+n
-            cursor.execute(f"UPDATE registros SET telefono = '{telefono}' WHERE fecha = '{idfecha}';")
-            cursor.execute(f"UPDATE movimientos SET telefono = '{telefono}' WHERE telefono = '{idfecha}';")
-            cursor.execute(f"insert into movimientos (mov, date_mov, agente, nombre, telefono, datonuevo) values ('Cambió el  teléfono.', now(), '{current_user.fullname}', '{nombre}', '{telefono}', '{telefono}')")
+            telefono = _digits_only(datonuevo)
+            cursor.execute("UPDATE registros SET telefono = %s WHERE fecha = %s", (telefono, idfecha))
+            cursor.execute("UPDATE movimientos SET telefono = %s WHERE telefono = %s", (telefono, idfecha))
+            registrar_movimiento(cursor, 'Cambió el teléfono.', nombre=nombre, telefono=telefono, datonuevo=telefono)
         elif accion == 'direccion':
-            cursor.execute(f"UPDATE registros SET direccion = '{datonuevo}' WHERE estado = 'registro' and FECHA = '{idfecha}';")
-            cursor.execute(f"insert into movimientos (mov, date_mov, agente, nombre, telefono, datonuevo) values ('Cambió la dirección.', now(), '{current_user.fullname}', '{nombre}', '{telefono}', '{datonuevo}')")
+            cursor.execute("UPDATE registros SET direccion = %s WHERE estado = 'registro' AND fecha = %s", (datonuevo, idfecha))
+            registrar_movimiento(cursor, 'Cambió la dirección.', nombre=nombre, telefono=telefono, datonuevo=datonuevo)
         elif accion == 'email':
-            cursor.execute(f"UPDATE registros SET email = '{datonuevo.lower().strip()}' WHERE estado = 'registro' AND fecha = '{idfecha}';")
-            cursor.execute(f"insert into movimientos (mov, date_mov, agente, nombre, telefono, datonuevo) values ('Cambió el email.', now(), '{current_user.fullname}', '{nombre}', '{telefono}', '{datonuevo}')")
+            email = datonuevo.lower().strip()
+            cursor.execute("UPDATE registros SET email = %s WHERE estado = 'registro' AND fecha = %s", (email, idfecha))
+            registrar_movimiento(cursor, 'Cambió el email.', nombre=nombre, telefono=telefono, datonuevo=email)
         elif accion == 'nota':
-            cursor.execute(f"UPDATE registros SET motivo = '{datonuevo}' WHERE fecha = '{idfecha}' AND estado = 'registro';")
-            cursor.execute(f"insert into movimientos (mov, date_mov, agente, nombre, telefono, datonuevo) values ('Cambió la nota de la llamada.', now(), '{current_user.fullname}', '{nombre}', '{telefono}', '{datonuevo}')")
+            cursor.execute("UPDATE registros SET motivo = %s WHERE fecha = %s AND estado = 'registro'", (datonuevo, idfecha))
+            registrar_movimiento(cursor, 'Cambió la nota de la llamada.', nombre=nombre, telefono=telefono, datonuevo=datonuevo)
         elif accion == 'razon de desinteres':
-            cursor.execute(f"UPDATE registros SET tarea = 2, nota_rechazo = '{datonuevo}' WHERE fecha = '{idfecha}' AND estado = 'registro';")
-            cursor.execute(f"insert into movimientos (mov, date_mov, agente, nombre, telefono, datonuevo) values ('Cambió la tarea del registro. NO LE INTERESÓ.', now(), '{current_user.fullname}', '{nombre}', '{telefono}', '{datonuevo}')")
+            cursor.execute("UPDATE registros SET tarea = 2, nota_rechazo = %s WHERE fecha = %s AND estado = 'registro'", (datonuevo, idfecha))
+            registrar_movimiento(cursor, 'Cambió la tarea del registro. NO LE INTERESÓ.', nombre=nombre, telefono=telefono, datonuevo=datonuevo)
         elif accion == 'telefono sin registrar':
-            telefono = ''
-            for n in datonuevo:
-                if n.isdigit():
-                    telefono = telefono+n
-            cursor.execute(f"UPDATE registros SET telefono = '{telefono}' WHERE fecha = '{idfecha}';")
-            cursor.execute(f"insert into movimientos (mov, date_mov, agente, nombre, telefono, datonuevo) values ('Agregó el número de teléfono.', now(), '{current_user.fullname}', '{nombre}', '{telefono}', '{telefono}')")
+            telefono = _digits_only(datonuevo)
+            cursor.execute("UPDATE registros SET telefono = %s WHERE fecha = %s", (telefono, idfecha))
+            registrar_movimiento(cursor, 'Agregó el número de teléfono.', nombre=nombre, telefono=telefono, datonuevo=telefono)
         else:
-            if datonuevo:
-                datonuevo = datonuevo.upper().strip().replace('\n', ' ')
-            else:
-                datonuevo = ''
-            cursor.execute(f"UPDATE registros SET motivo = '{datonuevo}', tarea = '{redireccion}', fecha_tarea = '{accion[:10]}', hora_tarea = '{accion[11:16]}' WHERE fecha = '{idfecha}' AND estado = 'registro';")
-            cursor.execute(f"insert into movimientos (mov, date_mov, agente, nombre, telefono, datonuevo) values ('Realizó cambios en la tarea y su fecha.', now(), '{current_user.fullname}', '{nombre}', '{telefono}', '{datonuevo}')")
+            datonuevo = datonuevo.replace('\n', ' ') if datonuevo else ''
+            fecha_tarea = accion[:10] if accion else None
+            hora_tarea = accion[11:16] if accion and len(accion) >= 16 else None
+            cursor.execute(
+                "UPDATE registros SET motivo = %s, tarea = %s, fecha_tarea = %s, hora_tarea = %s WHERE fecha = %s AND estado = 'registro'",
+                (datonuevo, redireccion, fecha_tarea, hora_tarea, idfecha)
+            )
+            registrar_movimiento(cursor, 'Realizó cambios en la tarea y su fecha.', nombre=nombre, telefono=telefono, datonuevo=datonuevo)
             redireccion = None
         db.connection.commit()
         cursor.close()
@@ -1878,7 +1924,7 @@ def altaTarea():
         tarea  = request.form['tarea'].upper().replace('\n','').strip()
         cursor = db.connection.cursor()
         cursor.execute(f"insert into tareas (tarea) values ('{tarea}');")
-        cursor.execute(f"insert into movimientos (mov, date_mov, agente, datonuevo) values ('Agregó una nueva tarea al sistema.', now(), '{current_user.fullname}', '{tarea}');")
+        registrar_movimiento(cursor, 'Agregó una nueva tarea al sistema.', datonuevo=tarea)
         db.connection.commit()
         cursor.close()
         return redirect(url_for('tareas'))
@@ -1893,7 +1939,7 @@ def bajaTarea():
         cursor = db.connection.cursor()
         cursor.execute(f"update registros set tarea = 0 where tarea = {idtarea} and estado = 'registro';")
         cursor.execute(f"delete from tareas where idtarea = {idtarea};")
-        cursor.execute(f"insert into movimientos (mov, date_mov, agente, datonuevo) values ('Eliminó una tarea del sistema.', now(), '{current_user.fullname}', '{tarea}');")
+        registrar_movimiento(cursor, 'Eliminó una tarea del sistema.', datonuevo=tarea)
         db.connection.commit()
         cursor.close()
         return redirect(url_for('tareas'))
@@ -1907,7 +1953,7 @@ def modTarea():
         tareanueva = request.form['tareanueva'].replace('\n','').strip().upper()
         cursor = db.connection.cursor()
         cursor.execute(f"update tareas set tarea = '{tareanueva}' where idtarea = {idtarea};")
-        cursor.execute(f"insert into movimientos (mov, date_mov, agente, datonuevo) VALUES ('Cambió una tarea del sistema.', now(), '{current_user.fullname}','{tareanueva}');")
+        registrar_movimiento(cursor, 'Cambió una tarea del sistema.', datonuevo=tareanueva)
         db.connection.commit()
         cursor.close()
         return redirect(url_for('tareas'))
@@ -2020,8 +2066,8 @@ def guardar_en_mysql():
     if datos_data[11] == 'totalidad': #and accion_data != 'actualizar':
         cursor.execute(f"INSERT INTO pagos (empresa, motivo, idhoja, cliente, telefono, fecha_vencimiento, fecha_pago, forma_pago, pago, agente) VALUES ('{datos_data[25].strip().upper()}', 'ABONÓ TODO', {datos_data[0]}, '{datos_data[3].upper(). strip()}', '{telefono}', '{datos_data[2]}', '{datos_data[2]}', '{datos_data[26].upper().strip()}', {datos_data[9]}, '{current_user.fullname}');")
         cursor.execute(f"UPDATE hojas SET total = 0 WHERE idhoja = '{datos_data[0]}' and idfecha = '{datos_data[1]}' and cantidad is not null")
-        cursor.execute(f"insert into movimientos (mov, date_mov, agente, datonuevo) VALUES ('{movimiento.capitalize()} hoja de inspección que abonó en su totalidad. Dicho pago fue registrado en la sección ´Pagos´.', now(), '{current_user.fullname}', 'N°{datos_data[0]}');")
-    cursor.execute(f"insert into movimientos (mov, date_mov, agente, datonuevo) VALUES ('{movimiento.capitalize()} hoja de inspección.', now(), '{current_user.fullname}', 'N°{datos_data[0]}');")
+        registrar_movimiento(cursor, f'{movimiento.capitalize()} hoja de inspección que abonó en su totalidad. Dicho pago fue registrado en la sección ´Pagos´.', datonuevo=f'N°{datos_data[0]}')
+    registrar_movimiento(cursor, f'{movimiento.capitalize()} hoja de inspección.', datonuevo=f'N°{datos_data[0]}')
     db.connection.commit()
     cursor.close()
     return redirect(url_for('registros'))

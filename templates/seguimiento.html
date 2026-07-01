@@ -1,4 +1,4 @@
-﻿{% extends 'index.html' %}
+{% extends 'index.html' %}
 
 {% block titulo %}
 Administraci&oacute;n Los Andes | Seguimiento {{ registros[0][1] }}
@@ -365,22 +365,66 @@ Administraci&oacute;n Los Andes | Seguimiento {{ registros[0][1] }}
 
     .document-item {
         display: grid;
-        gap: 4px;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 10px;
+        align-items: center;
         padding: 11px 12px;
         border: 1px solid #dce6f0;
         border-radius: 12px;
         background: #ffffff;
     }
 
-    .document-item a {
+    .document-main {
+        min-width: 0;
+    }
+
+    .document-name {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
         color: #315d8f;
-        font-weight: 800;
+        font-weight: 900;
         text-decoration: none;
         word-break: break-word;
     }
 
-    .document-item a:hover {
+    .document-name:hover {
         text-decoration: underline;
+    }
+
+    .document-actions {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+    }
+
+    .document-action-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 32px;
+        height: 32px;
+        border: 1px solid rgba(15, 118, 110, .18);
+        border-radius: 9px;
+        background: #f8fafc;
+        color: #0f766e;
+        cursor: pointer;
+        text-decoration: none;
+    }
+
+    .document-action-btn:hover {
+        background: #ecfdf5;
+    }
+
+    .document-action-btn.danger {
+        border-color: rgba(220, 38, 38, .18);
+        color: #dc2626;
+    }
+
+    .document-action-btn.danger:hover {
+        background: #fef2f2;
     }
 
     .question-item {
@@ -743,75 +787,47 @@ Administraci&oacute;n Los Andes | Seguimiento {{ registros[0][1] }}
             <article class="seguimiento-card">
                 <div class="seguimiento-card-header">
                     <div>
-                        <h2 class="seguimiento-card-title"><i class="fa fa-usd"></i> Cotizaci&oacute;n</h2>
-                        <p class="seguimiento-card-subtitle">Archivos y datos comerciales del cliente</p>
+                        <h2 class="seguimiento-card-title"><i class="fa fa-folder-open"></i> Archivos</h2>
+                        <p class="seguimiento-card-subtitle">Documentos relacionados con el seguimiento del cliente</p>
                     </div>
                 </div>
 
-                <div id="cotizacion_real">
-                    {% if registros[0][6] %}
-                    <div class="seguimiento-quote-box">
-                        <button type="button" class="seguimiento-icon-btn" title="Editar cotizaci&oacute;n"
-                            onclick="document.getElementById('pre_cotizacion').value = '{{registros[0][5]}}'; document.getElementById('cotizaciontotal').value = '{{registros[0][6]}}'; document.getElementById('menu_cotizacion').removeAttribute('hidden'); document.getElementById('cotizacion_real').setAttribute('hidden', 'hidden'); document.getElementById('pre_cotizacion').focus();">
-                            <i class="fa fa-pencil"></i>
-                        </button>
-                        <div class="seguimiento-label">Cotizaci&oacute;n cargada</div>
-                        <div>{{ registros[0][5] }}</div>
-                        <div class="seguimiento-quote-total">${{ registros[0][6] }}</div>
-                    </div>
-                    {% else %}
-                    <button type="button" class="seguimiento-empty-action"
-                        onclick="document.getElementById('menu_cotizacion').removeAttribute('hidden'); document.getElementById('pre_cotizacion').focus(); document.getElementById('cotizacion_real').setAttribute('hidden', 'hidden');">
-                        <i class="fa fa-plus"></i> Agregar cotizaci&oacute;n
+                <form id="uploadForm" action="/upload" method="post" enctype="multipart/form-data">
+                    <input type="hidden" name="telefono" value="{{ registros[0][2] }}">
+                    <input type="hidden" name="nombre" value="{{ registros[0][1] }}">
+                    <input type="hidden" name="idfecha" value="{{ registros[0][7] }}">
+                    <input type="hidden" name="file_names" id="fileNamesInput" value="[]">
+                    <input type="file" id="fileInput" name="file" style="display: none;" onchange="prepararSubidaArchivos(this);" multiple>
+                    <button type="button" class="seguimiento-secondary-action" style="width: 100%;" onclick="document.getElementById('fileInput').click();">
+                        <i class="fa fa-upload"></i> Subir archivo
                     </button>
-                    {% endif %}
-
-                    <form id="uploadForm" action="/upload" method="post" enctype="multipart/form-data">
-                        <input type="hidden" name="telefono" value="{{ registros[0][2] }}">
-                        <input type="hidden" name="nombre" value="{{ registros[0][1] }}">
-                        <input type="hidden" name="idfecha" value="{{ registros[0][7] }}">
-                        <input type="file" id="fileInput" name="file" style="display: none;"
-                            onchange="document.getElementById('uploadForm').submit();" multiple>
-                        <button type="button" class="seguimiento-secondary-action"
-                            style="margin-top: 12px; width: 100%;"
-                            onclick="document.getElementById('fileInput').click();">
-                            <i class="fa fa-upload"></i> Subir cotizaci&oacute;n
-                        </button>
-                    </form>
-                </div>
-
-                <div id="menu_cotizacion" hidden>
-                    <div style="display: flex; justify-content: flex-end; margin-bottom: 8px;">
-                        <button type="button" class="seguimiento-close-action"
-                            onclick="document.getElementById('menu_cotizacion').setAttribute('hidden', 'hidden'); document.getElementById('cotizacion_real').removeAttribute('hidden');">x</button>
-                    </div>
-                    <div class="seguimiento-form-area">
-                        <label>
-                            <span class="seguimiento-label">Cotizaci&oacute;n</span>
-                            <textarea id="pre_cotizacion"></textarea>
-                        </label>
-                        <label>
-                            <span class="seguimiento-label">Precio</span>
-                            <input type="number" id="cotizaciontotal">
-                        </label>
-                        <button type="button" class="seguimiento-primary-action"
-                            onclick="alert('La funcionalidad de este objeto no est&aacute; definida.')">Guardar
-                            cotizaci&oacute;n</button>
-                    </div>
-                </div>
+                </form>
 
                 {% if documentos %}
                 <div class="document-list">
-                    <span class="seguimiento-label">Cotizaciones subidas</span>
+                    <span class="seguimiento-label">Archivos cargados</span>
                     {% for d in documentos %}
                     <div class="document-item">
-                        <a href="{{ url_for('get_document', document_id=d[0]) }}" target="_blank"><i
-                                class="fa fa-file-text-o"></i> {{ d[1] }}</a>
-                        <span class="seguimiento-muted">Subido el {{ d[2] }}</span>
-                        <strong>{{ d[3] }}</strong>
+                        <div class="document-main">
+                            <a class="document-name" href="{{ url_for('get_document', document_id=d[0]) }}" target="_blank" rel="noopener">
+                                <i class="fa fa-file-text-o"></i> {{ d[1] }}
+                            </a>
+                            <div class="seguimiento-muted">Subido el {{ d[2] }} por {{ d[3] }}</div>
+                        </div>
+                        <div class="document-actions">
+                            <a class="document-action-btn" href="{{ url_for('get_document', document_id=d[0]) }}" target="_blank" rel="noopener" title="Visualizar"><i class="fa fa-eye"></i></a>
+                            <a class="document-action-btn" href="{{ url_for('get_document', document_id=d[0], download=1) }}" title="Descargar"><i class="fa fa-download"></i></a>
+                            <form action="{{ url_for('delete_document', document_id=d[0]) }}" method="post" onsubmit="return confirm('¿Eliminar este archivo?');">
+                                <input type="hidden" name="telefono" value="{{ registros[0][2] }}">
+                                <input type="hidden" name="nombre" value="{{ registros[0][1] }}">
+                                <button type="submit" class="document-action-btn danger" title="Eliminar"><i class="fa fa-trash"></i></button>
+                            </form>
+                        </div>
                     </div>
                     {% endfor %}
                 </div>
+                {% else %}
+                <div class="seguimiento-muted" style="margin-top: 12px;">Todavía no hay archivos cargados para este cliente.</div>
                 {% endif %}
             </article>
         </div>
@@ -851,4 +867,19 @@ Administraci&oacute;n Los Andes | Seguimiento {{ registros[0][1] }}
         </div>
     </section>
 </div>
+{% endblock %}
+{% block js %}
+<script>
+    function prepararSubidaArchivos(input) {
+        const files = Array.from(input.files || []);
+        if (!files.length) return;
+        const nombres = files.map((file) => {
+            const sugerido = file.name.replace(/\.[^/.]+$/, '');
+            const respuesta = prompt('Nombre para el archivo "' + file.name + '" (opcional):', sugerido);
+            return respuesta === null ? sugerido : respuesta.trim();
+        });
+        document.getElementById('fileNamesInput').value = JSON.stringify(nombres);
+        document.getElementById('uploadForm').submit();
+    }
+</script>
 {% endblock %}

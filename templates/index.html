@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 
 <head>
@@ -593,8 +593,8 @@
       </div>
       <h2>Selecciona una opción:</h2>
       <select id="customComboBox"
-        style="font-family: 'Rubik', sans-serif; font-size: 16px; height: 25px; margin-right: 5px; width: 70%;;"
-        onchange="comprobarEliminarMotivo()">
+        style="font-family: 'Rubik', sans-serif; font-size: 16px; height: 25px; margin-right: 5px; width: 70%;"
+        onchange="comprobarEliminarMotivo(); this.style.borderColor = ''; this.style.boxShadow = '';">
         <option value="" style="color: gainsboro">Seleccionar motivo...</option>
       </select>
 
@@ -862,11 +862,32 @@
       document.getElementById('modal-nointeresa-cliente').textContent = nombre;
       document.getElementById('modal-nointeresa-fecha').value = fecha;
       document.getElementById('modal-nointeresa-telefono').value = telefono;
+      customComboBox.value = '';
+      customComboBox.style.borderColor = '';
+      customComboBox.style.boxShadow = '';
       if (tarea == 2 && valor) {
-        document.getElementById('customComboBox').value = valor;
+        customComboBox.value = valor;
       };
       comprobarEliminarMotivo();
       customModal.style.display = "block";
+    }
+
+    function validarMotivoNoInteresa() {
+      const motivo = customComboBox.value.trim();
+      if (!motivo) {
+        customComboBox.focus();
+        customComboBox.style.borderColor = '#dc2626';
+        customComboBox.style.boxShadow = '0 0 0 3px rgba(220, 38, 38, 0.18)';
+        alert('Tenés que seleccionar un motivo de no interés antes de continuar.');
+        return null;
+      }
+      return motivo;
+    }
+
+    function confirmarNoInteresa(omitir) {
+      const motivo = validarMotivoNoInteresa();
+      if (!motivo) return;
+      cambiarRegistro(motivo, document.getElementById('modal-nointeresa-fecha').value, 'razon de desinteres', document.getElementById('modal-nointeresa-cliente').textContent, document.getElementById('modal-nointeresa-telefono').value, null, omitir);
     }
 
     customCloseBtn.onclick = function () {
@@ -881,11 +902,11 @@
 
     if (window.location.pathname.includes('registros.html')) {
       customSubmitBtn.onclick = function () {
-        cambiarRegistro(document.getElementById('customComboBox').value, document.getElementById('modal-nointeresa-fecha').value, 'razon de desinteres', document.getElementById('modal-nointeresa-cliente').textContent, document.getElementById('modal-nointeresa-telefono').value, null);
+        confirmarNoInteresa(false);
       }
     } else {
       customSubmitBtn.onclick = function () {
-        cambiarRegistro(document.getElementById('customComboBox').value, document.getElementById('modal-nointeresa-fecha').value, 'razon de desinteres', document.getElementById('modal-nointeresa-cliente').textContent, document.getElementById('modal-nointeresa-telefono').value, null, true);
+        confirmarNoInteresa(true);
       }
     }
 
