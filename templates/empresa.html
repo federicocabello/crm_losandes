@@ -557,6 +557,20 @@ Administración Los Andes | {{new[1]}}
         outline: none;
     }
 
+    .empresa-edit-hint {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        width: fit-content;
+        padding: 6px 9px;
+        border-radius: 999px;
+        background: #fff7ed;
+        border: 1px solid rgba(245, 158, 11, .28);
+        color: #92400e;
+        font-size: 12px;
+        font-weight: 800;
+    }
+
     .logo-uploader {
         display: grid;
         gap: 10px;
@@ -896,25 +910,17 @@ Administración Los Andes | {{new[1]}}
     <div id="empresa-edit-panel" class="empresa-edit-panel" hidden>
         <div class="empresa-edit-grid">
             <div class="empresa-edit-field" id="s_clasificacion" hidden>
+                {% set clasificacion_actual = (new[5] or '')|trim|upper %}
                 <label for="clasificacion">Clasificación</label>
-                <select id="clasificacion">
-                    <option value="" {% if new[5]=='' %}selected{% endif %}></option>
-                    <option value="ALOJAMIENTOS" {% if new[5]=='ALOJAMIENTOS' %}selected{% endif %}>ALOJAMIENTOS
-                    </option>
-                    <option value="VENTA DE INMUEBLES" {% if new[5]=='VENTA DE INMUEBLES' %}selected{% endif %}>VENTA DE
-                        INMUEBLES</option>
-                    <option value="RENTA DE APARTAMENTOS" {% if new[5]=='RENTA DE APARTAMENTOS' %}selected{% endif %}>
-                        RENTA DE APARTAMENTOS</option>
-                    <option value="TS NETWORK" {% if new[5]=='TS NETWORK' %}selected{% endif %}>TS NETWORK</option>
-                    <option value="VENTA DE CARROS" {% if new[5]=='VENTA DE CARROS' %}selected{% endif %}>VENTA DE
-                        CARROS</option>
-                    <option value="VENTA DE ARTÍCULOS" {% if new[5]=='VENTA DE ARTÍCULOS' %}selected{% endif %}>VENTA DE
-                        ARTÍCULOS</option>
-                    <option value="CONTACTOS PARA VACANTES" {% if new[5]=='CONTACTOS PARA VACANTES' %}selected{% endif
-                        %}>CONTACTOS PARA VACANTES</option>
-                    <option value="FINANZAS" {% if new[5]=='FINANZAS' %}selected{% endif %}>FINANZAS</option>
-                    <option value="PUBLICIDAD" {% if new[5]=='PUBLICIDAD' %}selected{% endif %}>PUBLICIDAD</option>
+                <select id="clasificacion" required>
+                    <option value="" {% if not clasificacion_actual or clasificacion_actual not in categorias_empresas %}selected{% endif %} disabled>Seleccionar clasificación</option>
+                    {% for categoria in categorias_empresas %}
+                    <option value="{{ categoria }}" {% if clasificacion_actual == categoria %}selected{% endif %}>{{ categoria }}</option>
+                    {% endfor %}
                 </select>
+                {% if new[5] and clasificacion_actual not in categorias_empresas %}
+                <small class="empresa-edit-hint"><i class="fa fa-exclamation-triangle"></i> Actual: {{ new[5] }}</small>
+                {% endif %}
             </div>
 
             <div class="logo-uploader" id="s_logo" hidden>
@@ -1657,11 +1663,21 @@ Administración Los Andes | {{new[1]}}
         actualizarEstadoGuardadoEmpresa(boton, true);
         formatearAreas();
 
+        const clasificacionSelect = document.getElementById('clasificacion');
+        const clasificacion = clasificacionSelect.value.trim().toUpperCase();
+        if (!clasificacion) {
+            empresaGuardando = false;
+            actualizarEstadoGuardadoEmpresa(boton, false);
+            clasificacionSelect.focus();
+            alert('Seleccioná una clasificación válida antes de guardar la empresa.');
+            return;
+        }
+
         const formData = new FormData();
         formData.append('empresa', empresa);
         formData.append('datos', document.getElementById('datos').value);
         formData.append('que_vende', document.getElementById('que_vende').value);
-        formData.append('clasificacion', document.getElementById('clasificacion').value);
+        formData.append('clasificacion', clasificacion);
         formData.append('introduccion', document.getElementById('introduccion').value);
         formData.append('tener_en_cuenta', document.getElementById('tener_en_cuenta').value);
         formData.append('estructura', document.getElementById('estructura').value);
@@ -1714,13 +1730,14 @@ Administración Los Andes | {{new[1]}}
                     } else {
                         empresaGuardando = false;
                         actualizarEstadoGuardadoEmpresa(boton, false);
-                        alert('Error al guardar registro.');
+                        alert(data.message || 'Error al guardar registro.');
                     }
                 })
                 .fail(function (error) {
                     empresaGuardando = false;
                     actualizarEstadoGuardadoEmpresa(boton, false);
-                    alert("Error en la solicitud.");
+                    const mensaje = error.responseJSON && error.responseJSON.message ? error.responseJSON.message : 'Error en la solicitud.';
+                    alert(mensaje);
                     console.error('Error: ', error);
                 });
         }

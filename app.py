@@ -44,6 +44,19 @@ db = MySQL(app)
 login_manager = LoginManager(app)
 login_manager.login_view = 'login'
 
+VALID_EMPRESA_CATEGORIAS = (
+    'ALOJAMIENTOS',
+    'VENTA DE INMUEBLES',
+    'RENTA DE APARTAMENTOS',
+    'TS NETWORK',
+    'PUBLICIDAD',
+    'VENTA DE ARTÍCULOS',
+    'CONTACTOS PARA VACANTES',
+    'FINANZAS',
+)
+VALID_EMPRESA_CATEGORIAS_SET = set(VALID_EMPRESA_CATEGORIAS)
+
+
 def _load_manifest():
     manifest_path = os.path.join(current_app.static_folder, "dist", "manifest.json")
     with open(manifest_path, encoding="utf-8") as f:
@@ -489,7 +502,7 @@ def moduloEmpresa(empresa):
     cursor.execute("SELECT nombre, telefono FROM registros WHERE telefono != '' and nombre != '' and estado = 'registro' GROUP BY telefono;")
     repetidos = cursor.fetchall()
     cursor.close()
-    return render_template('empresa.html', new=new, articulos=articulos, tareas=tareas, repetidos=repetidos)
+    return render_template('empresa.html', new=new, articulos=articulos, tareas=tareas, repetidos=repetidos, categorias_empresas=VALID_EMPRESA_CATEGORIAS)
 
 @app.route('/empresas/nueva', methods=['GET', 'POST'])
 @login_required
@@ -551,7 +564,12 @@ def actualizar_empresa():
     empresa = request.form.get('empresa')
     datos = request.form.get('datos')
     que_vende = request.form.get('que_vende')
-    clasificacion = request.form.get('clasificacion').strip().upper()
+    clasificacion = (request.form.get('clasificacion') or '').strip().upper()
+    if clasificacion not in VALID_EMPRESA_CATEGORIAS_SET:
+        return jsonify({
+            'status': 'error',
+            'message': 'Seleccioná una clasificación válida antes de guardar la empresa.'
+        }), 400
     introduccion = request.form.get('introduccion')
     tener_en_cuenta = request.form.get('tener_en_cuenta')
     estructura = request.form.get('estructura')
@@ -688,6 +706,10 @@ def dashboard():
     cursor = db.connection.cursor()
     cursor.execute("SELECT empresa, clasificacion, visible from clientes order by empresa asc;")
     empresas = cursor.fetchall()
+    empresas_categoria_invalida = [
+        empresa for empresa in empresas
+        if not empresa[1] or empresa[1].strip().upper() not in VALID_EMPRESA_CATEGORIAS_SET
+    ]
     #cursor.execute(f"SELECT DATE_FORMAT(fecha, '%d %M'), empresa, nombre, telefono, motivo, tareas.tarea, email, direccion, registros.tarea, fecha, hora_tarea, cast(hora_tarea as unsigned) AS hora FROM registros JOIN tareas ON tareas.idtarea = registros.tarea WHERE fecha_tarea = current_date AND pregunta is null AND estado = 'registro' AND agente = '{current_user.fullname}' AND registros.tarea in (select tarea from registros where tarea = 0 or tarea = 3 or tarea = 4 or tarea = 5 or tarea = 6 or tarea = 8 or tarea = 9 or tarea = 10 or tarea = 11 or tarea = 12 or tarea = 13 or tarea = 14 or tarea = 15 or tarea = 16 or tarea = 17 or tarea = 18 or tarea = 20 or tarea = 25 or tarea = 26) ORDER BY hora;")
     if current_user.fullname.upper() in ["DAHIANA GALVIS", "CELESTE ROBLES"]:
         filtro_agente = "agente IN ('DAHIANA GALVIS', 'CELESTE ROBLES')"
@@ -839,7 +861,7 @@ ORDER BY
     pendiente_recordatorios = tuple(row for row in pendiente if row[13] == 'RECORDATORIO')
     atrasados_tareas = tuple(row for row in atrasados if row[16] == 'REGISTRO')
     atrasados_recordatorios = tuple(row for row in atrasados if row[16] == 'RECORDATORIO')
-    return render_template('dashboard.html', tareas=tareas, agentes=agentes, pendiente=pendiente, pendiente_tareas=pendiente_tareas, pendiente_recordatorios=pendiente_recordatorios, empresas=empresas, vencehoy=vencehoy, vencidos=vencidos, porvencer=porvencer, dia_hoy = dt.date.today(), nombre_dia_hoy=nombre_dia_hoy, atrasados=atrasados, atrasados_tareas=atrasados_tareas, atrasados_recordatorios=atrasados_recordatorios)
+    return render_template('dashboard.html', tareas=tareas, agentes=agentes, pendiente=pendiente, pendiente_tareas=pendiente_tareas, pendiente_recordatorios=pendiente_recordatorios, empresas=empresas, vencehoy=vencehoy, vencidos=vencidos, porvencer=porvencer, dia_hoy = dt.date.today(), nombre_dia_hoy=nombre_dia_hoy, atrasados=atrasados, atrasados_tareas=atrasados_tareas, atrasados_recordatorios=atrasados_recordatorios, empresas_categoria_invalida=empresas_categoria_invalida)
 
 @app.route('/pagos/eliminarpago', methods=['GET', 'POST'])
 @login_required

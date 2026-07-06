@@ -492,6 +492,88 @@ Administración Los Andes | Inicio
           flex-wrap: wrap;
         }
 
+        .category-alert {
+          display: grid;
+          gap: 10px;
+          margin: 0 0 14px;
+          padding: 12px 14px;
+          border: 1px solid rgba(220, 38, 38, 0.22);
+          border-radius: 12px;
+          background: linear-gradient(135deg, #fff7ed 0%, #fef2f2 100%);
+          color: #7f1d1d;
+          font-size: 14px;
+          font-weight: 800;
+          box-shadow: 0 10px 22px rgba(127, 29, 29, 0.07);
+        }
+
+        .category-alert-title {
+          display: flex;
+          align-items: center;
+          gap: 8px;
+          font-weight: 900;
+        }
+
+        .category-alert-list {
+          display: flex;
+          gap: 9px;
+          flex-wrap: wrap;
+          align-items: center;
+        }
+
+        .category-alert-item {
+          display: inline-flex;
+          align-items: center;
+          gap: 7px;
+          min-height: 36px;
+          padding: 8px 12px;
+          border-radius: 999px;
+          background: rgba(255, 255, 255, 0.92);
+          border: 1px solid rgba(185, 28, 28, 0.3);
+          color: #991b1b;
+          font-size: 12px;
+          font-weight: 900;
+          line-height: 1;
+          text-decoration: none;
+          cursor: pointer;
+          box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.65), 0 8px 18px rgba(127, 29, 29, 0.08);
+          transition: transform 160ms ease, background 160ms ease, border-color 160ms ease, box-shadow 160ms ease;
+        }
+
+        .category-alert-item small {
+          display: inline-flex;
+          align-items: center;
+          min-height: 20px;
+          padding: 0 7px;
+          border-radius: 999px;
+          background: #fffbeb;
+          border: 1px solid rgba(245, 158, 11, 0.22);
+          color: #92400e;
+          font-size: 11px;
+          font-weight: 900;
+        }
+
+        .category-alert-item::after {
+          content: "\f061";
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          width: 20px;
+          height: 20px;
+          border-radius: 999px;
+          background: #fee2e2;
+          color: #b91c1c;
+          font-family: FontAwesome;
+          font-size: 10px;
+          opacity: .9;
+        }
+
+        .category-alert-item:hover {
+          background: #fff;
+          border-color: rgba(185, 28, 28, 0.48);
+          box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.85), 0 12px 24px rgba(127, 29, 29, 0.13);
+          transform: translateY(-1px);
+        }
+
         .dashboard-action {
           display: inline-flex;
           align-items: center;
@@ -1268,6 +1350,16 @@ Administración Los Andes | Inicio
       <button class="dashboard-action edit-company" id="toggleEditCompaniesBtn" type="button" onclick="mostrarEditarEmpresas()"><i class="fa fa-pencil"></i> Editar empresas</button>
     </div>
   </div>
+  {% if empresas_categoria_invalida %}
+  <div class="category-alert">
+    <div class="category-alert-title"><i class="fa fa-exclamation-triangle"></i> Empresas con categoría vacía o fuera del catálogo</div>
+    <div class="category-alert-list">
+      {% for empresa in empresas_categoria_invalida %}
+      <a class="category-alert-item" href="{{ url_for('moduloEmpresa', empresa=empresa[0]) }}" title="Ir a editar clasificación">{{ empresa[0] }} <small>({{ empresa[1] or 'SIN CATEGORÍA' }})</small></a>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
     <!--TABLA DE EMPRESAS-->
     <table style="width: 100%; background: none; box-shadow: none; margin: 0 auto;">
       <tr>
@@ -1334,7 +1426,7 @@ Administración Los Andes | Inicio
         </td>
         <td class="td_empresa_nombre">
           {% for e in empresas %}
-          {% if e[1] == 'RENTA DE INMUEBLES' %}
+          {% if e[1] == 'RENTA DE APARTAMENTOS' %}
           <button class={% if e[2] %}"btn-empresa"{% else %}"btn-empresa-hidden" hidden{% endif %} onclick="location.replace('empresas/'+'{{e[0]}}')">{{e[0]}}</button>
           <span class="span-empresa" hidden><span class="icon-container"><i class="fa fa-pencil" style="margin-right: 5px; cursor: pointer; color: gray;" onclick="modificarEmpresa('editar', '{{e[0]}}')"></i><span class="tooltip" id="tooltip-editar" style="background-color: gray; border: 1px white solid;">Editar "{{e[0]}}"</span></span><span class="icon-container"><i class="fa fa-trash" style="color: red; cursor: pointer;" onclick="confirmarEliminarEmpresa('{{e[0]}}')"></i><span class="tooltip" id="tooltip-editar" style="background-color: red; border: 1px white solid;">Eliminar "{{e[0]}}"</span></span>
             <span class="icon-container">
