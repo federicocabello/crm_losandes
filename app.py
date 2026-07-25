@@ -495,7 +495,16 @@ def moduloEmpresa(empresa):
     cursor = db.connection.cursor()
     cursor.execute("SELECT * FROM clientes WHERE empresa = %s;", (empresa,))
     new = cursor.fetchone()
-    cursor.execute("SELECT articulo, precio, descripcion, imagen, vendido FROM clientes_articulos WHERE empresa = %s ORDER BY LENGTH(descripcion) ASC;", (empresa,))
+    cursor.execute("""
+        SELECT articulo, precio, descripcion, imagen, vendido
+        FROM clientes_articulos
+        WHERE empresa = %s
+        ORDER BY
+            CASE WHEN COALESCE(orden, 0) > 0 THEN 0 ELSE 1 END,
+            orden ASC,
+            LENGTH(descripcion) ASC,
+            articulo ASC;
+    """, (empresa,))
     articulos = cursor.fetchall()
     cursor.execute("SELECT idtarea, tarea FROM tareas;")
     tareas = cursor.fetchall()
@@ -558,6 +567,54 @@ def empresArticuloVendido():
     cursor.close()
     return jsonify({'status': 'success'})
 
+@app.route('/empresas/articulos/orden', methods=['POST'])
+@login_required
+def actualizarOrdenArticulos():
+    empresa = (request.form.get('empresa') or '').strip()
+    try:
+        articulos_orden = json.loads(request.form.get('orden') or '[]')
+    except Exception:
+        return jsonify({'status': 'error', 'message': 'El orden recibido no es válido.'}), 400
+
+    if not empresa or not isinstance(articulos_orden, list):
+        return jsonify({'status': 'error', 'message': 'Datos de orden incompletos.'}), 400
+
+    cursor = db.connection.cursor()
+    for posicion, articulo_data in enumerate(articulos_orden, start=1):
+        articulo = (articulo_data.get('articulo') or '').strip().upper()
+        precio = str(articulo_data.get('precio') or '').strip()
+        if not articulo or not precio:
+            continue
+        cursor.execute(
+            "UPDATE clientes_articulos SET orden = %s WHERE empresa = %s AND articulo = %s AND precio = %s;",
+            (posicion, empresa, articulo, precio)
+        )
+
+    cursor.execute(
+        "INSERT INTO movimientos (mov, date_mov, agente, datonuevo) VALUES (%s, now(), %s, %s)",
+        (f"Modificó el orden de artículos de la empresa {empresa}.", current_user.fullname, empresa)
+    )
+    db.connection.commit()
+    cursor.close()
+    return jsonify({'status': 'success'})
+
+@app.route('/empresas/articulos/orden/reset', methods=['POST'])
+@login_required
+def resetearOrdenArticulos():
+    empresa = (request.form.get('empresa') or '').strip()
+    if not empresa:
+        return jsonify({'status': 'error', 'message': 'Empresa no indicada.'}), 400
+
+    cursor = db.connection.cursor()
+    cursor.execute("UPDATE clientes_articulos SET orden = 0 WHERE empresa = %s;", (empresa,))
+    cursor.execute(
+        "INSERT INTO movimientos (mov, date_mov, agente, datonuevo) VALUES (%s, now(), %s, %s)",
+        (f"Restableció el orden de artículos de la empresa {empresa}.", current_user.fullname, empresa)
+    )
+    db.connection.commit()
+    cursor.close()
+    return jsonify({'status': 'success'})
+
 @app.route('/empresas/actualizar', methods=['POST'])
 @login_required
 def actualizar_empresa():
@@ -592,6 +649,9 @@ def actualizar_empresa():
         cursor.execute("UPDATE clientes SET datos=%s, que_vende=%s, clasificacion=%s, introduccion=%s, tener_en_cuenta=%s, estructura=%s, c_no_interesado=%s, c_potencial=%s, c_interesado=%s, speech_entrada=%s, speech_salida=%s, reglas=%s, formas_pago=%s, preguntas_frecuentes=%s, terminologias=%s WHERE empresa=%s", (datos, que_vende, clasificacion, introduccion, tener_en_cuenta, estructura, c_no_interesado, c_potencial, c_interesado, speech_entrada, speech_salida, reglas, formas_pago, preguntas_frecuentes, terminologias, empresa))
         
     articulos = json.loads(request.form.get('articulos'))
+    cursor.execute("SELECT COALESCE(MAX(orden), 0) FROM clientes_articulos WHERE empresa = %s;", (empresa,))
+    orden_base = cursor.fetchone()[0] or 0
+    siguiente_orden = orden_base + 1 if orden_base > 0 else 0
     if articulos:
         for index, art in enumerate(articulos):
             archivo_key = f'archivo_{index}'
@@ -613,9 +673,13 @@ def actualizar_empresa():
                 if archivo_key in request.files:
                     imagen = request.files[archivo_key].read()
                     if imagen:
-                        cursor.execute("INSERT INTO clientes_articulos VALUES (%s, %s, %s, %s, %s, %s)", (empresa, articulo_nombre, precio, descripcion, imagen, 0))
+                        cursor.execute("INSERT INTO clientes_articulos (empresa, articulo, precio, descripcion, imagen, vendido, orden) VALUES (%s, %s, %s, %s, %s, %s, %s)", (empresa, articulo_nombre, precio, descripcion, imagen, 0, siguiente_orden))
+                        if siguiente_orden > 0:
+                            siguiente_orden += 1
                 else:
-                    cursor.execute("INSERT INTO clientes_articulos VALUES (%s, %s, %s, %s, %s, %s)", (empresa, articulo_nombre, precio, descripcion, None, 0))
+                    cursor.execute("INSERT INTO clientes_articulos (empresa, articulo, precio, descripcion, imagen, vendido, orden) VALUES (%s, %s, %s, %s, %s, %s, %s)", (empresa, articulo_nombre, precio, descripcion, None, 0, siguiente_orden))
+                    if siguiente_orden > 0:
+                        siguiente_orden += 1
     db.connection.commit()
     cursor.close()
     return jsonify({'status': 'success'})

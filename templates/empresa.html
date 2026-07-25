@@ -189,6 +189,200 @@ Administración Los Andes | {{new[1]}}
         position: relative;
     }
 
+    .articulos-toolbar {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+        flex-wrap: wrap;
+        padding: 4px 0;
+    }
+
+    .articulos-order-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        min-height: 32px;
+        padding: 6px 12px;
+        border: 0;
+        border-radius: 999px;
+        background: linear-gradient(135deg, #0f766e, #14b8a6);
+        color: white;
+        font-family: 'Rubik', sans-serif;
+        font-size: 12px;
+        font-weight: 900;
+        cursor: pointer;
+        box-shadow: 0 10px 20px rgba(15, 118, 110, .18);
+        transition: transform .16s ease, box-shadow .16s ease, filter .16s ease;
+    }
+
+    .articulos-order-btn:hover {
+        transform: translateY(-1px);
+        filter: saturate(1.08);
+        box-shadow: 0 14px 24px rgba(15, 118, 110, .22);
+    }
+
+    .articulos-order-modal[hidden] {
+        display: none;
+    }
+
+    .articulos-order-modal {
+        position: fixed;
+        inset: 0;
+        z-index: 9999;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 18px;
+        background: rgba(15, 23, 42, .38);
+        backdrop-filter: blur(5px);
+    }
+
+    .articulos-order-dialog {
+        width: min(560px, 96vw);
+        max-height: min(720px, 88vh);
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        border-radius: 18px;
+        border: 1px solid rgba(203, 213, 225, .9);
+        background: #ffffff;
+        box-shadow: 0 24px 60px rgba(15, 23, 42, .24);
+    }
+
+    .articulos-order-head,
+    .articulos-order-actions {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 14px 16px;
+    }
+
+    .articulos-order-head {
+        border-bottom: 1px solid #e2e8f0;
+        background: linear-gradient(135deg, #f8fffd, #ecfeff);
+    }
+
+    .articulos-order-head h3 {
+        margin: 0;
+        color: #0f172a;
+        font-size: 18px;
+        font-weight: 900;
+    }
+
+    .articulos-order-close {
+        width: 34px;
+        height: 34px;
+        border: 0;
+        border-radius: 999px;
+        background: #fee2e2;
+        color: #991b1b;
+        cursor: pointer;
+        font-size: 15px;
+    }
+
+    .articulos-order-list {
+        display: grid;
+        gap: 8px;
+        overflow-y: auto;
+        padding: 14px 16px;
+    }
+
+    .articulos-order-item {
+        display: grid;
+        grid-template-columns: 34px 1fr auto;
+        align-items: center;
+        gap: 10px;
+        min-height: 48px;
+        padding: 8px 10px;
+        border: 1px solid #dbe7e4;
+        border-radius: 13px;
+        background: #f8fffd;
+    }
+
+    .articulos-order-number {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 28px;
+        height: 28px;
+        border-radius: 999px;
+        background: #ccfbf1;
+        color: #0f766e;
+        font-size: 12px;
+        font-weight: 900;
+    }
+
+    .articulos-order-name {
+        min-width: 0;
+        color: #0f172a;
+        font-size: 14px;
+        font-weight: 900;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .articulos-order-move {
+        display: inline-flex;
+        gap: 5px;
+    }
+
+    .articulos-order-move button,
+    .articulos-order-actions button {
+        border: 0;
+        cursor: pointer;
+        font-family: 'Rubik', sans-serif;
+        font-weight: 900;
+    }
+
+    .articulos-order-move button {
+        width: 31px;
+        height: 31px;
+        border-radius: 999px;
+        background: #e0f2fe;
+        color: #0369a1;
+    }
+
+    .articulos-order-move button:disabled {
+        opacity: .35;
+        cursor: default;
+    }
+
+    .articulos-order-actions {
+        border-top: 1px solid #e2e8f0;
+        background: #f8fafc;
+    }
+
+    .articulos-order-actions button {
+        min-height: 38px;
+        padding: 8px 14px;
+        border-radius: 999px;
+    }
+
+    .articulos-order-reset {
+        background: #e2e8f0;
+        color: #334155;
+    }
+
+    .articulos-order-save {
+        background: linear-gradient(135deg, #0f766e, #14b8a6);
+        color: #fff;
+    }
+
+    @media (max-width: 640px) {
+        .articulos-order-item {
+            grid-template-columns: 30px 1fr;
+        }
+
+        .articulos-order-move {
+            grid-column: 1 / -1;
+            justify-content: flex-end;
+        }
+    }
+
     .fila_oculta {
         display: none;
     }
@@ -1109,14 +1303,18 @@ Administración Los Andes | {{new[1]}}
             </table>
             <table style="padding: 0; box-shadow: none; text-align: left; width: 100%;">
                 <tr>
-                    <th colspan="2" style="background-color: #000080; text-align: center;">{% if new[5] == 'CONTACTOS
-                        PARA VACANTES' %}PUBLICACIONES UTILIZADAS{% else %}ARTÍCULOS{% endif %}</th>
+                    <th colspan="2" style="background-color: #000080; text-align: center;">
+                        <div class="articulos-toolbar">
+                            <span>{% if new[5] == 'CONTACTOS PARA VACANTES' %}PUBLICACIONES UTILIZADAS{% else %}ARTÍCULOS{% endif %}</span>
+                            <button type="button" class="articulos-order-btn" onclick="abrirModalOrdenArticulos()"><i class="fa fa-sort"></i> Ordenar</button>
+                        </div>
+                    </th>
                 </tr>
                 <tr style="height: 12px;"></tr>
-                <tbody>
+                <tbody id="articulos_vista">
                     {% for i in range(0, articulos|length, 2) %}
                     <tr>
-                        <td class="item-row">
+                        <td class="item-row" data-articulo-key="{{ articulos[i][0] }}::{{ articulos[i][1] }}">
                             <div>
                                 <span class="icon-container"
                                     style="position: absolute; z-index: 15; transform: translateX(75px);">
@@ -1143,7 +1341,7 @@ Administración Los Andes | {{new[1]}}
                                     {{articulos[i][2]}}</div>
                             </div>
                         </td>
-                        {% if i+1 < articulos|length %} <td class="item-row">
+                        {% if i+1 < articulos|length %} <td class="item-row" data-articulo-key="{{ articulos[i+1][0] }}::{{ articulos[i+1][1] }}">
                             <div>
                                 <span class="icon-container"
                                     style="position: absolute; z-index: 15; transform: translateX(75px);">
@@ -1177,6 +1375,19 @@ Administración Los Andes | {{new[1]}}
                     {% endfor %}
                 </tbody>
             </table>
+            <div class="articulos-order-modal" id="articulos-order-modal" hidden>
+                <div class="articulos-order-dialog" role="dialog" aria-modal="true" aria-labelledby="articulos-order-title">
+                    <div class="articulos-order-head">
+                        <h3 id="articulos-order-title">Ordenar artículos</h3>
+                        <button type="button" class="articulos-order-close" onclick="cerrarModalOrdenArticulos()" aria-label="Cerrar"><i class="fa fa-times"></i></button>
+                    </div>
+                    <div class="articulos-order-list" id="articulos-order-list"></div>
+                    <div class="articulos-order-actions">
+                        <button type="button" class="articulos-order-reset" onclick="resetearOrdenArticulos()"><i class="fa fa-refresh"></i> Restablecer</button>
+                        <button type="button" class="articulos-order-save" onclick="guardarOrdenArticulos()"><i class="fa fa-check"></i> Guardar orden</button>
+                    </div>
+                </div>
+            </div>
         </section>
         <div class="empresa-spacer"></div>
         <aside class="registro-panel">
@@ -1272,7 +1483,7 @@ Administración Los Andes | {{new[1]}}
         <tbody id="cuerpo_tabla">
             {% if articulos %}
             {% for art in articulos %}
-            <tr class="fila_articulos">
+            <tr class="fila_articulos" data-articulo-key="{{ art[0] }}::{{ art[1] }}">
                 <td>
                     <input type="text"
                         style="width: 100%; color: #000080; background: none; border: none; text-transform: uppercase; font-weight: bold;"
@@ -1759,6 +1970,145 @@ Administración Los Andes | {{new[1]}}
         }
     }
 
+    let ordenModalArticulos = [];
+
+    function normalizarClaveArticulo(nombre, precio) {
+        const nombreNormalizado = (nombre || '').trim().toUpperCase();
+        const precioNormalizado = String(precio || '').trim().replace(',', '.');
+        return `${nombreNormalizado}::${precioNormalizado}`;
+    }
+
+    function claveFilaArticulo(fila) {
+        if (fila.dataset.articuloKey) return fila.dataset.articuloKey;
+        const nombre = fila.querySelector('input[type="text"]')?.value || '';
+        const precio = fila.querySelector('input[type="number"]')?.value || '';
+        const clave = normalizarClaveArticulo(nombre, precio);
+        fila.dataset.articuloKey = clave;
+        return clave;
+    }
+
+    function obtenerParesFilasGestion() {
+        const cuerpo = document.getElementById('cuerpo_tabla');
+        if (!cuerpo) return [];
+        return Array.from(cuerpo.querySelectorAll('.fila_articulos')).map((fila) => {
+            const separador = fila.nextElementSibling && !fila.nextElementSibling.classList.contains('fila_articulos')
+                ? fila.nextElementSibling
+                : null;
+            return { fila, separador, clave: claveFilaArticulo(fila) };
+        });
+    }
+
+    function articuloDesdeClave(clave, nombre) {
+        const partes = String(clave || '').split('::');
+        return {
+            articulo: (partes[0] || nombre || '').trim().toUpperCase(),
+            precio: (partes[1] || '').trim()
+        };
+    }
+
+    function obtenerArticulosParaOrdenar() {
+        const pares = obtenerParesFilasGestion().filter((par) => !par.fila.classList.contains('fila_oculta'));
+        return pares.map((par) => {
+            const nombre = par.fila.querySelector('input[type="text"]')?.value?.trim() || 'ARTÍCULO SIN NOMBRE';
+            return { clave: par.clave, nombre, ...articuloDesdeClave(par.clave, nombre) };
+        }).filter((articulo) => articulo.clave && articulo.clave !== '::');
+    }
+
+    function escaparHtmlArticulo(texto) {
+        return String(texto || '').replace(/[&<>"']/g, (caracter) => ({
+            '&': '&amp;',
+            '<': '&lt;',
+            '>': '&gt;',
+            '"': '&quot;',
+            "'": '&#039;'
+        }[caracter]));
+    }
+
+    function renderizarListaOrdenArticulos() {
+        const lista = document.getElementById('articulos-order-list');
+        if (!lista) return;
+        if (!ordenModalArticulos.length) {
+            lista.innerHTML = '<div class="articulos-order-item"><span class="articulos-order-number">0</span><span class="articulos-order-name">No hay artículos para ordenar</span></div>';
+            return;
+        }
+        lista.innerHTML = ordenModalArticulos.map((articulo, index) => `
+            <div class="articulos-order-item">
+                <span class="articulos-order-number">${index + 1}</span>
+                <span class="articulos-order-name" title="${escaparHtmlArticulo(articulo.nombre)}">${escaparHtmlArticulo(articulo.nombre)}</span>
+                <span class="articulos-order-move">
+                    <button type="button" onclick="moverArticuloOrden(${index}, -1)" ${index === 0 ? 'disabled' : ''} title="Subir"><i class="fa fa-chevron-up"></i></button>
+                    <button type="button" onclick="moverArticuloOrden(${index}, 1)" ${index === ordenModalArticulos.length - 1 ? 'disabled' : ''} title="Bajar"><i class="fa fa-chevron-down"></i></button>
+                </span>
+            </div>
+        `).join('');
+    }
+
+    function abrirModalOrdenArticulos() {
+        ordenModalArticulos = obtenerArticulosParaOrdenar();
+        renderizarListaOrdenArticulos();
+        document.getElementById('articulos-order-modal')?.removeAttribute('hidden');
+    }
+
+    function cerrarModalOrdenArticulos() {
+        document.getElementById('articulos-order-modal')?.setAttribute('hidden', 'hidden');
+    }
+
+    function moverArticuloOrden(index, direccion) {
+        const destino = index + direccion;
+        if (destino < 0 || destino >= ordenModalArticulos.length) return;
+        const actual = ordenModalArticulos[index];
+        ordenModalArticulos[index] = ordenModalArticulos[destino];
+        ordenModalArticulos[destino] = actual;
+        renderizarListaOrdenArticulos();
+    }
+
+    function guardarOrdenArticulos() {
+        const orden = ordenModalArticulos.map((articulo) => ({ articulo: articulo.articulo, precio: articulo.precio }));
+        $.ajax({
+            type: 'POST',
+            url: '/empresas/articulos/orden',
+            data: {
+                empresa: {{ new[1]|tojson }},
+                orden: JSON.stringify(orden)
+            },
+            dataType: 'json'
+        })
+            .done(function (data) {
+                if (data.status === 'success') {
+                    location.reload();
+                } else {
+                    alert(data.message || 'No se pudo guardar el orden de artículos.');
+                }
+            })
+            .fail(function (error) {
+                const mensaje = error.responseJSON && error.responseJSON.message ? error.responseJSON.message : 'No se pudo guardar el orden de artículos.';
+                alert(mensaje);
+                console.error('Error: ', error);
+            });
+    }
+
+    function resetearOrdenArticulos() {
+        if (!confirm('¿Restablecer el orden automático de artículos?')) return;
+        $.ajax({
+            type: 'POST',
+            url: '/empresas/articulos/orden/reset',
+            data: { empresa: {{ new[1]|tojson }} },
+            dataType: 'json'
+        })
+            .done(function (data) {
+                if (data.status === 'success') {
+                    location.reload();
+                } else {
+                    alert(data.message || 'No se pudo restablecer el orden.');
+                }
+            })
+            .fail(function (error) {
+                const mensaje = error.responseJSON && error.responseJSON.message ? error.responseJSON.message : 'No se pudo restablecer el orden.';
+                alert(mensaje);
+                console.error('Error: ', error);
+            });
+    }
+
     function obtenerArchivos() {
         const archivosArray = [];
         const inputFiles = document.querySelectorAll('.fila_articulos input[type="file"]');
@@ -1776,6 +2126,7 @@ Administración Los Andes | {{new[1]}}
         const tabla = document.getElementById('cuerpo_tabla');
         const nuevaFila = document.createElement('tr');
         nuevaFila.classList.add('fila_articulos');
+        nuevaFila.dataset.articuloKey = '';
         nuevaFila.innerHTML = `
         <td><input type="text" style="width: 100%; color: #000080; background: none; text-transform: uppercase; border: 1px solid #ccc; font-weight: bold;" autofocus></td>
         <td style="width: 7%;"><input type="number" style="width: 100%; color: #6495ED; background: none;  border: 1px solid #6495ED; text-align: center; font-weight: bold;"></td>
